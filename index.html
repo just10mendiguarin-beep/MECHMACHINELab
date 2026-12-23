@@ -1,0 +1,1211 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23044a7d'/%3E%3Cpath fill='white' fill-rule='evenodd' transform='translate(4 4) scale(.75)' d='M27.28 13.76 L30.91 14.35 L30.91 17.65 L27.28 18.24 L25.56 22.39 L27.71 25.38 L25.38 27.71 L22.39 25.56 L18.24 27.28 L17.65 30.91 L14.35 30.91 L13.76 27.28 L9.61 25.56 L6.62 27.71 L4.29 25.38 L6.44 22.39 L4.72 18.24 L1.09 17.65 L1.09 14.35 L4.72 13.76 L6.44 9.61 L4.29 6.62 L6.62 4.29 L9.61 6.44 L13.76 4.72 L14.35 1.09 L17.65 1.09 L18.24 4.72 L22.39 6.44 L25.38 4.29 L27.71 6.62 L25.56 9.61 Z M21 16 A5 5 0 1 0 11 16 A5 5 0 1 0 21 16 Z'/%3E%3C/svg%3E"></head><body><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23044a7d'/%3E%3Cpath fill='white' fill-rule='evenodd' transform='translate(4 4) scale(.75)' d='M27.28 13.76 L30.91 14.35 L30.91 17.65 L27.28 18.24 L25.56 22.39 L27.71 25.38 L25.38 27.71 L22.39 25.56 L18.24 27.28 L17.65 30.91 L14.35 30.91 L13.76 27.28 L9.61 25.56 L6.62 27.71 L4.29 25.38 L6.44 22.39 L4.72 18.24 L1.09 17.65 L1.09 14.35 L4.72 13.76 L6.44 9.61 L4.29 6.62 L6.62 4.29 L9.61 6.44 L13.76 4.72 L14.35 1.09 L17.65 1.09 L18.24 4.72 L22.39 6.44 L25.38 4.29 L27.71 6.62 L25.56 9.61 Z M21 16 A5 5 0 1 0 11 16 A5 5 0 1 0 21 16 Z'/%3E%3C/svg%3E"><title>Compressor Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: marine title band, white topic rail, lab area (drawing beside controls) with results and solution below. Light theme only, by request. */
+:root{
+  color-scheme:light;
+  --bg:#eef6fb; --panel:#ffffff; --ink:#0c2a44; --muted:#4d6a83; --line:#cbdfee; --grid:#e8f2f9;
+  --marine:#05487f; --marine-2:#0b6cae; --soft:#dceefa; --sky:#8cc8ee;
+  --hot:#c9541b; --cool:#1584c4; --metal:#c6d7e5; --metal-2:#9db6ca;
+  --ok:#1d7a46; --warn:#8a5d00; --crit:#b3232f;
+  --disp:"Barlow Semi Condensed","Arial Narrow",sans-serif;
+  --body:Barlow,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--disp);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+#root{background:var(--bg);min-height:100%}
+.gut{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--marine);color:#fff}
+header .gut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding-block:14px}
+.title{font:700 30px/1.1 var(--disp)}
+.by{font:500 16px var(--body);color:#cfe8fa;margin-left:10px;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.tools label{display:flex;align-items:center;gap:8px;font-size:14px;background:#fff;color:var(--marine);border-radius:6px;padding:6px 12px;font-weight:600}
+.tools input{width:110px;accent-color:var(--marine);margin:0}
+button{font:600 15px var(--body);color:var(--marine);background:#fff;border:1px solid var(--marine);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover{background:var(--soft)}
+header button{border-color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f2a33a;outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;padding-block:18px 40px}
+nav{align-self:start;display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);max-height:calc(100vh - 20px);overflow:auto}
+nav .grp{font:700 14px var(--disp);color:var(--marine-2);padding:10px 10px 2px}
+nav a{display:flex;gap:8px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:15px;line-height:1.35}
+nav a .n{font:12px/1.7 var(--mono);color:var(--muted);width:1.5em;flex:none}
+nav a:hover{background:var(--soft)}
+nav a[aria-current="page"]{background:var(--marine);color:#fff}
+nav a[aria-current="page"] .n{color:#cfe8fa}
+main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.head h1{font-size:clamp(27px,3.6vw,36px);color:var(--marine)}
+.head p{color:var(--muted);max-width:68ch;margin-top:4px}
+.formula{font:600 18px var(--mono);background:var(--soft);border-radius:8px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;color:var(--marine)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.35}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+sub,sup{line-height:0}
+.lab{display:flex;flex-direction:column;gap:14px;background:var(--bg);min-width:0}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.stage{padding:8px}
+.stage svg{display:block;width:100%;height:auto;max-height:76vh;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-radius:6px;touch-action:manipulation}
+.stagebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px 2px;font-size:14px;color:var(--muted)}
+.stagebar div{display:flex;gap:8px;flex-wrap:wrap}
+.controls{display:flex;flex-direction:column;gap:13px}
+.panel h2{font-size:20px;color:var(--marine)}
+.ctl label,.ctl .lb{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+.ctl output{font:600 14px var(--mono);white-space:nowrap;color:var(--marine)}
+input[type=range]{width:100%;accent-color:var(--marine);margin:6px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.seg button{font-size:14px;font-weight:500;padding:4px 10px;border-color:var(--line);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--marine);color:#fff;border-color:var(--marine)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:0}
+.res span{display:block;font-size:13px;color:var(--muted)}
+.res b{font:600 23px var(--mono);color:var(--marine);overflow-wrap:anywhere}
+.res small{font:13px var(--mono);color:var(--muted);margin-left:5px}
+.status{border-radius:8px;padding:8px 14px;font-weight:600;border:2px solid currentColor;background:var(--panel)}
+.status.ok{color:var(--ok)} .status.warn{color:var(--warn)} .status.crit{color:var(--crit)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.two:empty,#status:empty,#extra:empty,.results:empty{display:none}
+ol.steps{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font:15px/1.7 var(--mono);overflow-x:auto}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0}
+dt{font:600 15px var(--mono);color:var(--marine)} dd{margin:0}
+.notice{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font:14px var(--mono)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;white-space:nowrap}
+th{background:var(--marine);color:#fff;font:600 14px var(--body)}
+tr.on td{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.pager a{color:var(--marine-2);font-weight:600;text-decoration:none;padding:6px 0}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.hero p{font-size:19px;max-width:60ch;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.card{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card:hover{border-color:var(--marine)}
+.card svg{width:100%;height:auto;aspect-ratio:4/3;background:#f7fbfe;border-bottom:1px solid var(--line)}
+.card div{padding:8px 12px 10px}
+.card h3{font-size:17px;color:var(--marine)}
+.card p{font-size:13px;color:var(--muted);line-height:1.35;margin-top:3px}
+.daily{display:flex;flex-direction:column;gap:10px;background:var(--bg);min-width:0}
+.daily .work{grid-template-columns:minmax(0,1fr) 300px}
+.daily h2{font-size:22px;color:var(--marine)}
+.dhead p{color:var(--muted)}
+.dscroll{overflow-x:auto}
+.dscroll svg{display:block;width:100%;height:auto;border-radius:6px;background:#f6fbfe;touch-action:manipulation}
+.fn{min-height:230px}
+.fn p{margin-top:8px}
+.daily:fullscreen,.daily.pseudo{padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
+.daily:fullscreen .dscroll svg,.daily.pseudo .dscroll svg{height:calc(100vh - 170px)}
+@media (max-width:1150px){.daily .work{grid-template-columns:minmax(0,1fr)}.fn{min-height:0}.daily:fullscreen .dscroll svg,.daily.pseudo .dscroll svg{height:auto}}
+@media (max-width:700px){.dscroll svg{min-width:640px}}
+.jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}
+.jump button{font-size:14px;font-weight:500;padding:3px 10px;border-color:var(--line)}
+.more{display:flex;flex-direction:column;gap:12px;border-top:3px solid var(--marine);padding-top:14px}
+.mhead h2{font-size:24px;color:var(--marine)} .mhead p{color:var(--muted)}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.mcard{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.mcard:last-child:nth-child(odd){grid-column:1/-1}
+.mcard h3{font-size:19px;color:var(--marine)}
+.mcard .formula{font-size:15px;overflow-x:auto}
+.mout{display:flex;flex-direction:column;gap:12px}
+.mout .results{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.mout .res{background:#f6fbfe} .mout ol.steps{margin:0;font-size:14px}
+.bars{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.bars i{display:block;height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bars em{display:block;height:100%;background:var(--marine-2);transition:width .25s}
+.bars .bv{font:13px var(--mono);text-align:right}
+@media (max-width:1000px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.apps{display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.spd{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:10px 0}
+.rpm{font:600 24px/1.35 var(--mono);color:var(--marine)}
+.rotor{width:88px;height:88px;flex:none}
+.rotor circle{fill:var(--soft);stroke:var(--marine);stroke-width:3}
+.rotor g{transform-origin:40px 40px;animation:spin linear infinite}
+.rotor line{stroke:var(--marine-2);stroke-width:6;stroke-linecap:round}
+.rotor g circle{fill:var(--hot);stroke:none}
+.rotor circle.hub{fill:var(--marine)}
+.paused .rotor g{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
+.rate{display:inline-block;font:600 14px var(--body);border-radius:999px;padding:2px 14px;border:1px solid currentColor}
+.rate.high{background:#dcf1df;color:#17602f} .rate.moderate{background:#ffecbd;color:#6e4b00} .rate.low{background:#fcdfe8;color:#8b1e45}
+.uses{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.uses li::marker{color:var(--marine-2)}
+table.cmp{min-width:760px} table.cmp td{white-space:normal;font-family:var(--body);font-size:15px}
+table.cmp a{color:var(--marine);font-weight:600}
+.note{font-size:13px;margin-top:10px} .note a{color:var(--marine-2)}
+.work.solo{grid-template-columns:minmax(0,1fr)}
+#info:empty{display:none}
+section.panel,.fsec{scroll-margin-top:12px}
+.fsec{display:flex;flex-direction:column;gap:10px}
+.fsec>h2{font-size:24px;color:var(--marine);border-top:3px solid var(--marine);padding-top:12px}
+.fsec h3{font-size:18px;color:var(--marine-2)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.fcard{display:flex;flex-direction:column;gap:8px}
+.fcard h4{margin:0;font:600 15px var(--body)}
+.fcard .formula{font-size:16px;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+.fcard p{font-size:14px;color:var(--muted)}
+.where{border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.where b{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--marine-2)}
+.where dl{grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:4px 0 0}
+.where dt{font-size:13px;white-space:nowrap}
+.where dd{font-size:13px}
+/* drawing vocabulary */
+svg text{font:500 18px var(--mono);fill:var(--ink);white-space:pre}
+svg .t-m{fill:var(--muted);font-size:15px} svg .t-hot{fill:var(--hot)} svg .t-cool{fill:var(--marine-2)} svg .t-w{fill:#fff}
+svg .t-b{font-weight:600;fill:var(--marine)}
+.thumb text{display:none}
+.mat{fill:var(--metal);stroke:var(--marine);stroke-width:2;stroke-linejoin:round}
+.mat2{fill:var(--metal-2);stroke:var(--marine);stroke-width:2;stroke-linejoin:round}
+.body{fill:var(--marine);stroke:var(--marine);stroke-width:2;stroke-linejoin:round}
+.hole{fill:#fff;stroke:var(--marine);stroke-width:2}
+.ln{stroke:var(--marine);stroke-width:2;fill:none}
+.thin{stroke:var(--muted);stroke-width:1.2;fill:none}
+.dash{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 5;fill:none}
+.pipe{stroke:var(--metal-2);stroke-width:14;fill:none;stroke-linejoin:round}
+[data-part]{cursor:pointer}
+/* full screen: native, plus an enlarged view where the browser refuses it */
+:fullscreen{overflow:auto;background:var(--bg)}
+.pseudo{position:fixed!important;inset:0;z-index:50;overflow:auto;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lab:fullscreen,.lab.pseudo{padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
+.lab:fullscreen .stage svg,.lab.pseudo .stage svg{height:calc(100vh - 150px);max-height:none}
+.lab>*{flex:none}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;z-index:60;font-size:14px;max-width:92%}
+@media (max-width:1150px){.work{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.controls h2{grid-column:1/-1}
+  .lab:fullscreen .stage svg,.lab.pseudo .stage svg{height:auto;max-height:68vh}}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);gap:12px}
+  nav{position:static;flex-direction:row;overflow-x:auto;max-height:none;gap:6px}
+  nav .grp{display:none} nav a{white-space:nowrap;border:1px solid var(--line)}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .title{font-size:25px} .by{display:block;margin:2px 0 0}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .stage{padding:4px}
+  .stage svg text{font-size:23px} .stage svg .t-m{font-size:20px}
+}
+.gh{margin:22px 0 8px;color:var(--marine)}.prob{margin-top:12px}.ph{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.ph h3{margin:0;font-size:18px}.pn{font:600 13px var(--mono);color:#fff;background:var(--marine);padding:2px 8px;border-radius:6px}.tg{font:600 12px var(--body);padding:2px 8px;border-radius:999px;border:1px solid}.pt{margin:8px 0}.ill{width:100%;max-width:460px;height:auto;display:block;margin:6px 0;background:var(--grid);border-radius:8px}.ill text{font:600 11px var(--mono);fill:var(--ink)}.ch{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}.ch li{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.ch li.chg{border-style:dashed}.ch2{font-size:12px;color:var(--muted)}.ch li.right{background:#e3f6ea;border-color:#6cbf8a}.solbtn,.pbar button{font:600 14px var(--body);background:var(--marine);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}.pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.pbar button+button{background:#fff;color:var(--marine);border:1.5px solid var(--marine)}.legend{display:flex;gap:6px}.sol{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.sol h4{margin:0 0 4px;color:var(--marine)}.steps{list-style:none;padding:0;margin:0;counter-reset:st}.steps>li{counter-increment:st;position:relative;padding:8px 10px 8px 38px;margin:6px 0;background:var(--grid);border-radius:8px}.steps>li::before{content:counter(st);position:absolute;left:10px;top:9px;width:20px;height:20px;border-radius:50%;background:var(--marine);color:#fff;font:600 12px var(--body);display:flex;align-items:center;justify-content:center}.sl{font:500 13px var(--body);color:var(--muted);margin-bottom:3px}.eq{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:8px;align-items:center;font:600 15px var(--mono);color:var(--marine);margin:2px 0;overflow-x:auto}.eq .lhs{text-align:right}.eq .eqs{text-align:center}.eq .rhs.last{background:#dff0ff;border-radius:6px;padding:1px 8px;justify-self:start}.eq .rhs b{color:var(--ink)}.eq1{font:500 14px var(--body);color:var(--ink);margin:2px 0}.eq .fr{font-size:14px}.ans{background:var(--soft);border-radius:8px;padding:8px 12px;margin:8px 0}.key{background:var(--marine);color:#fff;border-radius:6px;padding:1px 8px;margin-left:6px;font-size:13px}.pnote{background:#fff6dd;border:1px solid #ecd48a;border-radius:8px;padding:8px 12px;font-size:14px}.stg{font:600 12px var(--body);padding:2px 8px;border-radius:999px;border:1px solid}.stg.single{background:#e3f1fc;color:#0b4a7d;border-color:#9cc7ea}.stg.multi{background:#fdf0dc;color:#8a4a00;border-color:#e8c48a}.cls a{font:600 14px var(--body);color:var(--marine);border:1.5px solid var(--marine);border-radius:8px;padding:7px 14px;text-decoration:none}.cnt{font:600 13px var(--mono);background:var(--marine);color:#fff;border-radius:999px;padding:1px 9px;vertical-align:middle}.gnote{color:var(--muted);margin:0 0 4px}.fcbar{position:sticky;top:0;z-index:5;background:var(--bg,#f2f8fd);padding:8px 0 6px}.fctop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.fcscore{font-weight:600;color:var(--marine)}.fcprog{position:relative;height:12px;border-radius:999px;background:#d5e6f4;overflow:hidden;margin:6px 0}.fcfill{position:absolute;left:0;top:0;bottom:0;background:#9cc7ea;border-radius:999px;transition:width .35s}.fcdone{position:absolute;left:0;top:0;bottom:0;background:var(--marine);border-radius:999px;transition:width .35s}.fclv{display:flex;gap:6px;flex-wrap:wrap}.fclv button{font:600 12px var(--body);border:1.5px solid var(--marine);background:#fff;color:var(--marine);border-radius:999px;padding:3px 10px;cursor:pointer}.fclv button.on{background:var(--marine);color:#fff}.lvn{font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.chq{font:600 13px var(--body);color:var(--muted);margin-top:10px}.fcch li{padding:0;border:0}.chb{width:100%;text-align:left;font:inherit;font-size:15px;background:#fff;color:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}.chb:hover:not([disabled]){border-color:var(--marine);background:#eef6fd}.chb[disabled]{cursor:default;opacity:1}.chb.right{background:#e3f6ea;border-color:#3f9e66}.chb.wrong{background:#fdeaea;border-color:#d07070}.fb{margin:8px 0;padding:8px 12px;border-radius:8px}.fb.good{background:#e3f6ea;color:#17613a}.fb.bad{background:#fdeaea;color:#8a2323}.fcnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}.fcnav button{font:600 14px var(--body);background:#fff;color:var(--marine);border:1.5px solid var(--marine);border-radius:8px;padding:9px 16px;cursor:pointer}.fcnav button.go{background:var(--marine);color:#fff}.fcnav button[disabled]{opacity:.4;cursor:default}.fchint{color:var(--muted);font-size:13px;text-align:center}.fcbig{font:700 28px var(--head,var(--body));color:var(--marine);margin:4px 0}.ill{background-color:#f5fbff;background-image:linear-gradient(#d3e6f3 1px,transparent 1px),linear-gradient(90deg,#d3e6f3 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--line)}.ill text{font:600 12px var(--mono);fill:var(--ink)}.ill .sm{font-size:11px;fill:var(--muted)}.ill .hotf{fill:#c2521c}.ill .cold{fill:#2a7fc0}.ill .cylw{fill:#e8f2fa;stroke:var(--marine);stroke-width:2.5}.ill .air-cmp{fill:#a8d4f0;transform-box:fill-box;transform-origin:bottom;animation:aircmp 3s ease-in-out infinite}.ill .pist{animation:pist 3s ease-in-out infinite}.ill .pst{fill:var(--marine)}.ill .rod{stroke:var(--marine);stroke-width:5}.ill .whub{fill:var(--marine)}.ill .vlv{fill:#6f8aa3}.ill .v-in{animation:vin 3s linear infinite}.ill .v-out{animation:vout 3s linear infinite}.ill .arw{stroke:#2a7fc0;stroke-width:3;fill:none}.ill .arh{fill:#2a7fc0}.ill .arw.hot{stroke:#e0603a}.ill .arh.hot{fill:#e0603a}.ill .dim{stroke:#c2521c;stroke-width:1.5;fill:none}.ill .dimh{fill:#c2521c}.ill .box{fill:#fff;stroke:var(--marine);stroke-width:2.5}.ill .box.cool{fill:#e3f1fc}.ill .pp0{fill:none;stroke:#b4c9dc;stroke-width:9;stroke-linejoin:round}.ill .pflow{fill:none;stroke:#2a7fc0;stroke-width:2.5;stroke-dasharray:6 8;animation:dash 1s linear infinite}.ill .wh{fill:#eaf4fc;stroke:var(--marine);stroke-width:2.5}.ill .wsp{stroke:var(--marine);stroke-width:2.5}.ill .spin{animation:spin 1.6s linear infinite}.ill .wave{fill:none;stroke:#2a7fc0;stroke-width:2.2;stroke-dasharray:5 5;animation:dash 1.2s linear infinite}.ill .wave.hotw{stroke:#e0603a;animation:heat 1.8s ease-out infinite}.ill .ptc{fill:#2a7fc0;stroke:#fff;stroke-width:1;offset-rotate:0deg;animation-name:flowp;animation-timing-function:linear;animation-iteration-count:infinite}.ill .ptc.st{animation-name:flowp,tint}.ill .ptc.hot2{fill:#e0603a}.ill .ptc.big{r:6;fill:#e0483e;stroke:#fff;stroke-width:2}.ill .air-fill{fill:#a8d4f0;transform-box:fill-box;transform-origin:bottom;animation:fillup 8s ease-in-out infinite}.ill .gau{fill:#fff;stroke:var(--marine);stroke-width:2}.ill .ndl{stroke:#c2521c;stroke-width:2.5;transform-origin:0 0;animation:ndl 8s ease-in-out infinite}.ill .pvloop{fill:#cfe3f5;stroke:var(--hot);stroke-width:2.5;animation:pvp 5s ease-in-out infinite}.ill .airout{animation:fade 1.4s ease-in-out infinite}.ill .heat{animation:fade 1.8s ease-in-out infinite}@keyframes pist{0%,100%{transform:translateY(0)}50%{transform:translateY(72px)}}@keyframes aircmp{0%,100%{transform:scaleY(1);fill:#a8d4f0}50%{transform:scaleY(.1);fill:#f4a373}}@keyframes vin{0%,50%{opacity:0}60%,95%{opacity:1}100%{opacity:0}}@keyframes vout{0%,25%{opacity:0}35%,50%{opacity:1}55%,100%{opacity:0}}@keyframes dash{to{stroke-dashoffset:-28}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes flowp{from{offset-distance:0%}to{offset-distance:100%}}@keyframes tint{0%,18%{fill:#2a7fc0}26%,46%{fill:#e0603a}56%,70%{fill:#2a7fc0}80%,100%{fill:#e0483e}}@keyframes fillup{0%{transform:scaleY(.12);fill:#a8d4f0}90%{transform:scaleY(.9);fill:#f2a074}100%{transform:scaleY(.12);fill:#a8d4f0}}@keyframes ndl{0%{transform:rotate(-70deg)}90%{transform:rotate(70deg)}100%{transform:rotate(-70deg)}}@keyframes pvp{0%,100%{fill:#cfe3f5}50%{fill:#f6dcc8}}@keyframes fade{0%,100%{opacity:.25}50%{opacity:1}}@keyframes heat{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}#root.paused .ill *{animation-play-state:paused!important}@media (prefers-reduced-motion:reduce){.ill *{animation:none!important}}.ill .clrv{fill:#f4a373}.ill .pist2{animation:pist2 3s ease-in-out infinite}@keyframes pist2{0%,100%{transform:translateY(0)}50%{transform:translateY(68px)}}#root,body{background-color:var(--bg);background-image:linear-gradient(rgba(12,74,125,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(12,74,125,.11) 1px,transparent 1px),linear-gradient(rgba(12,74,125,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(12,74,125,.22) 1px,transparent 1px);background-size:24px 24px,24px 24px,120px 120px,120px 120px;background-attachment:fixed}.fcbar{background:rgba(238,246,251,.94);backdrop-filter:blur(3px)}.sf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.8em}.sf>span:first-child{border-bottom:1.3px solid currentColor;padding:0 2px}.sf>span:last-child{padding:0 2px}sup:has(>.sf){font-size:1em;vertical-align:.7em;line-height:1;margin-left:1px}.rad{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 1px}.rad .rs{position:relative;width:12px;flex:none;margin-top:.8px}.rad .rs svg{position:absolute;overflow:visible}.rad .rs .rl{left:3px;top:0;width:9px;height:100%}.rad .rs .rt{left:0;bottom:-.5px;width:4px;height:8px}.rad .rs path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:square}.rad .rr{border-top:1.6px solid currentColor;padding:3px 5px 2px 3px;display:inline-block}#root,body{background-color:#dbe8f3}.panel,.card,.hero,nav,.fcard,.stage{border:1.5px solid #8fb2cd!important;box-shadow:0 3px 0 rgba(15,75,125,.14),0 10px 22px rgba(15,70,120,.16)}.card{transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-3px);box-shadow:0 6px 0 rgba(15,75,125,.16),0 14px 26px rgba(15,70,120,.22)}header{box-shadow:0 4px 12px rgba(4,50,90,.3)}.gearlogo{width:30px;height:30px;fill:#fff;vertical-align:-6px;margin-right:10px;animation:spin 10s linear infinite}#root.paused .gearlogo{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.gearlogo{animation:none}}
+table.sum{table-layout:fixed;width:100%;min-width:860px}table.sum td,table.sum th{vertical-align:top;overflow-wrap:anywhere;white-space:normal;font-size:13px}table.sum td:nth-child(n+2){font-family:inherit}table.sum th:nth-child(1){width:30%}table.sum th:nth-child(2){width:30%}table.sum th:nth-child(3){width:22%}table.sum .formula{font-size:14px;margin-top:6px;padding:6px 10px}table.sum tr.grp td{background:#dceaf7;color:var(--marine)}table.sum td div{margin-bottom:3px}</style>
+
+<div id="root">
+  <header><div class="gut">
+    <div class="title"><svg class="gearlogo" viewBox="0 0 32 32" aria-hidden="true"><path d="M27.28 13.76 L30.91 14.35 L30.91 17.65 L27.28 18.24 L25.56 22.39 L27.71 25.38 L25.38 27.71 L22.39 25.56 L18.24 27.28 L17.65 30.91 L14.35 30.91 L13.76 27.28 L9.61 25.56 L6.62 27.71 L4.29 25.38 L6.44 22.39 L4.72 18.24 L1.09 17.65 L1.09 14.35 L4.72 13.76 L6.44 9.61 L4.29 6.62 L6.62 4.29 L9.61 6.44 L13.76 4.72 L14.35 1.09 L17.65 1.09 L18.24 4.72 L22.39 6.44 L25.38 4.29 L27.71 6.62 L25.56 9.61 Z M21 16 A5 5 0 1 0 11 16 A5 5 0 1 0 21 16 Z" fill-rule="evenodd"/></svg>Compressor Lab<span class="by">by Engr. Mendiguarin</span></div>
+    <div class="tools">
+      <label for="speed">Speed<input type="range" id="speed" min="0.25" max="2" step="0.25" value="1"></label>
+      <button type="button" id="play"></button>
+      <button type="button" id="full">Full screen</button>
+    </div>
+  </div></header>
+  <div class="app gut">
+    <nav id="nav" aria-label="Topics"></nav>
+    <main id="main"></main>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const PI=Math.PI, TAU=2*Math.PI;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const frac=v=>v-Math.floor(v);
+function fmt(v,d){
+  if(!isFinite(v)) return "–";
+  const a=Math.abs(v);
+  if(d===undefined) d=a>=1000?0:a>=100?1:a>=1?2:a>=0.001?4:a===0?0:6;
+  return v.toLocaleString("en-US",{maximumFractionDigits:d});
+}
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const P=(d,cls="",ex="")=>`<path d="${d}" class="${cls}" ${ex}/>`;
+const L=(x1,y1,x2,y2,cls="ln",ex="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" ${ex}/>`;
+const R=(x,y,w,h,cls="mat",ex="")=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" class="${cls}" ${ex}/>`;
+const C=(x,y,r,cls="mat",ex="")=>`<circle cx="${x}" cy="${y}" r="${Math.max(0,r)}" class="${cls}" ${ex}/>`;
+const T=(x,y,s,cls="",anchor="middle")=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+const SUB=c=>`<tspan dy="4" font-size="75%">${c}</tspan><tspan dy="-4">&#8203;</tspan>`;
+const fill=(c,o=1)=>`style="fill:${c};opacity:${o}"`;
+const gasCol=k=>`color-mix(in srgb, var(--hot) ${Math.round(clamp(k,0,1)*100)}%, var(--sky))`;
+function head(x,y,a,col,s=11){const p=a+PI-.42,q=a+PI+.42;return `<polygon points="${x},${y} ${x+s*Math.cos(p)},${y+s*Math.sin(p)} ${x+s*Math.cos(q)},${y+s*Math.sin(q)}" style="fill:${col}"/>`;}
+function arrow(x1,y1,x2,y2,col="var(--marine)",w=3){const len=Math.hypot(x2-x1,y2-y1);if(len<3)return "";const a=Math.atan2(y2-y1,x2-x1),s=Math.min(6+w*1.8,len);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2-Math.cos(a)*s*.7}" y2="${y2-Math.sin(a)*s*.7}" style="stroke:${col};stroke-width:${w}"/>`+head(x2,y2,a,col,s);}
+function dim(x1,x2,y,label){if(x2-x1<16)return T((x1+x2)/2,y-6,label);return L(x1,y,x2,y,"thin")+head(x2,y,0,"var(--muted)",8)+head(x1,y,PI,"var(--muted)",8)+T((x1+x2)/2,y-6,label);}
+/* gas particles inside a box */
+function gas(x,y,w,h,n,t,k,op=.35){
+  if(w<2||h<2) return "";
+  let o=R(x,y,w,h,"",fill(gasCol(k),op));
+  for(let i=0;i<n;i++){const px=x+5+(w-10)*clamp(frac(i*.618034)+.045*Math.sin(t*5+i*2.1),0,1), py=y+5+Math.max(0,h-10)*clamp(frac(i*.754878+.13)+.05*Math.cos(t*4+i),0,1);
+    o+=C(px,py,3.4,"",fill(k>.55?"var(--hot)":"var(--marine-2)"));}
+  return o;
+}
+/* dots moving along a polyline */
+function flow(pts,t,n,col="var(--marine-2)",speed=.5,r=4){
+  const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d;}
+  let o="";for(let j=0;j<n;j++){let s=frac(t*speed+j/n)*tot,i=0;while(i<seg.length-1&&s>seg[i]){s-=seg[i];i++;}const u=seg[i]?s/seg[i]:0;
+    o+=C(lerp(pts[i][0],pts[i+1][0],u),lerp(pts[i][1],pts[i+1][1],u),r,"",fill(col));}
+  return o;
+}
+const line=(pts,cls="pipe",ex="")=>P("M"+pts.map(p=>p.join(" ")).join(" L"),cls,ex);
+const poly=(pts,ex)=>P("M"+pts.map(p=>p.join(" ")).join(" L")+"Z","",ex);
+
+/* ---------- thermodynamics ---------- */
+const Rgas=.287, cp=1.0;
+const texp=n=>(n-1)/n;
+/* ideal compression power in kW with s equal-ratio stages (kPa × m³/s) */
+function power(P1,P2,V,n,s=1){const r=P2/P1; return n<1.005? P1*V*Math.log(r) : s*n*P1*V/(n-1)*(Math.pow(r,texp(n)/s)-1);}
+const curve=(P0,V0,Pa,Pb,n,N=24)=>{const a=[];for(let i=0;i<=N;i++){const p=lerp(Pa,Pb,i/N);a.push([V0*Math.pow(P0/p,1/n),p]);}return a;};
+function cycle(p){
+  const r=p.P2/p.P1, c=p.c/100, V1=1+c, ev=1+c-c*Math.pow(r,1/p.n);
+  const delivers=ev>0, V2=delivers?V1*Math.pow(1/r,1/p.n):c, V4=delivers?c*Math.pow(r,1/p.n):V1;
+  const Ppk=delivers?p.P2:p.P1*Math.pow(V1/c,p.n);
+  return {r,c,V1,ev,delivers,V2,V4,Ppk};
+}
+/* state of the gas at crank fraction u (0 = bottom dead center) */
+function stateAt(p,k,u){
+  const V=k.c+(1+Math.cos(TAU*u))/2;
+  if(u<.5){ if(V>k.V2) return {V,P:p.P1*Math.pow(k.V1/V,p.n),name:"Compression 1→2"}; return {V,P:p.P2,name:k.delivers?"Discharge 2→3":"Compression 1→2",out:k.delivers}; }
+  if(!k.delivers) return {V,P:p.P1*Math.pow(k.V1/V,p.n),name:"Re-expansion, no delivery"};
+  if(V<k.V4) return {V,P:p.P2*Math.pow(k.c/V,p.n),name:"Re-expansion 3→4"};
+  return {V,P:p.P1,name:"Suction 4→1",in:true};
+}
+/* axes for P-V sketches */
+function axes(x,y,w,h,xl="V",yl="P"){return arrow(x,y,x+w+18,y,"var(--ink)",2)+arrow(x,y,x,y-h-18,"var(--ink)",2)+T(x+w+24,y+6,xl,"","start")+T(x,y-h-26,yl);}
+
+/* ---------- controls ---------- */
+const seg=(k,label,val,opts)=>({k,label,val,opts});
+const scrub={k:"pos",label:"Step through the cycle (drag)",scrub:true};
+
+/* ---------- uses scenes ---------- */
+const USES=[
+ ["tools","Pneumatic tools","Drive pneumatic tools such as pneumatic hammers and air hoists. Compressed air pushes a piston inside the tool back and forth."],
+ ["sand","Sand blasting","A high-speed air jet carries abrasive grains that strip rust and paint from a surface."],
+ ["clean","Industrial cleaning","An air jet blows dust and chips off machines and parts."],
+ ["paint","Spray painting","Air breaks paint into a fine mist and carries it evenly onto the work."],
+ ["diesel","Starting diesel engines","Stored air is admitted to the cylinders to turn a large diesel engine until it fires."],
+ ["mine","Mine tunnels","Compressed air is piped underground to supply air to workers in the tunnel."],
+ ["plastic","Making plastics","In blow molding, air inflates soft plastic against a mold to form bottles and other products."]
+];
+function useScene(id,t){
+  let o="";
+  const nozzle=(x,y)=>P(`M${x-150} ${y-18} h100 l50 10 v16 l-50 10 h-100Z`,"body")+line([[40,y],[x-150,y]])+flow([[40,y],[x-150,y]],t,5);
+  if(id==="tools"){const b=Math.sin(t*28)*9, y=70+b;
+    o+=R(0,360,800,100,"mat2")+line([[40,60],[220,60],[360,y+40]])+flow([[40,60],[220,60],[360,y+40]],t,10);
+    o+=R(360,y,80,150,"body",'rx="14"')+R(320,y+8,160,18,"body",'rx="9"')+R(386,y+150,28,50,"mat")+P(`M386 ${y+200} h28 L400 ${366+b*.4}Z`,"mat");
+    const g=frac(t*.25);for(let i=0;i<6;i++){const a=PI*(i+.5)/6;o+=L(400,362,400+Math.cos(a)*(40+g*110),362+Math.sin(a)*(10+g*60),"ln");}
+    o+=T(560,150,"Piston hammers");o+=T(560,176,"many times a second");}
+  if(id==="sand"){const g=frac(t*.12);o+=R(560,80,60,300,"",fill("#a8714b"))+R(560,230-g*150,60,g*300,"mat")+nozzle(400,230);
+    for(let i=0;i<60;i++){const u=frac(t*1.4+i*.618), s=(frac(i*.377)-.5);o+=C(400+u*155,230+s*u*190,2.6,"",fill("#b48a3c"));}
+    o+=T(590,56,"Rusty plate")+T(300,300,"Air + sand");}
+  if(id==="clean"){o+=R(430,300,260,40,"mat2")+R(500,210,120,90,"mat")+C(560,255,24,"hole")+nozzle(400,230);
+    o+=flow([[405,230],[500,215],[640,120]],t,9,"var(--sky)",1)+flow([[405,236],[500,250],[720,260]],t,7,"var(--sky)",1.1);
+    for(let i=0;i<30;i++){const u=frac(t*.5+i*.618);o+=C(510+u*260+frac(i*.31)*40,205-u*(40+150*frac(i*.77))+40*u*u,3,"",fill("#8d7b63",1-u));}
+    o+=T(560,380,"Machine part");}
+  if(id==="paint"){const sw=Math.sin(t*1.5)*80, y=230+sw, g=clamp(frac(t*.1)*1.4,0,1);
+    o+=R(580,80,50,310,"hole")+R(580,80,50,310*g,"",fill("var(--marine-2)",.85));
+    o+=line([[40,y+60],[200,y+60],[270,y+20]])+P(`M250 ${y-14} h100 v28 h-60 l-14 60 h-34 l16 -60 h-8Z`,"body")+C(310,y-36,24,"mat2");
+    for(let i=0;i<70;i++){const u=frac(t*1.2+i*.618), s=frac(i*.377)-.5;o+=C(355+u*222,y+s*u*150,2.4,"",fill("var(--marine-2)",.9-u*.4));}
+    o+=T(605,56,"Panel");}
+  if(id==="diesel"){const u=frac(t*.16), spin=u<.35?t*u*9:t*7;
+    o+=R(40,170,170,110,"mat",'rx="55"')+T(125,232,"Air receiver","t-m")+line([[210,225],[360,225],[360,150],[600,150]]);
+    o+=C(280,225,16,"body");if(u<.55)o+=flow([[210,225],[360,225],[360,150],[600,150]],t,12,"var(--marine-2)",.9);
+    o+=R(380,170,250,190,"mat2",'rx="10"');
+    for(let i=0;i<3;i++){const x=400+i*75, h=40+30*Math.sin(spin+i*TAU/3);o+=R(x,190,58,130,"hole")+R(x+3,200+h,52,26,"body")+L(x+29,226+h,x+29,340,"ln",'style="stroke-width:6"');}
+    o+=C(690,300,70,"mat");for(let i=0;i<4;i++){const a=spin+i*PI/2;o+=L(690,300,690+62*Math.cos(a),300+62*Math.sin(a),"ln",'style="stroke-width:7"');}
+    o+=T(520,410,u<.55?"Start valve open: air turns engine":"Engine running on fuel","t-b")+T(280,190,"valve","t-m");}
+  if(id==="mine"){o+=R(0,0,800,460,"",fill("#8f9aa3",.35))+P("M60 400 V230 Q90 110 240 110 H760 V400Z","hole");
+    o+=line([[20,150],[620,150]],"pipe",'style="stroke-width:30"')+flow([[20,150],[620,150]],t,14,"var(--marine)",.35,5);
+    for(let i=0;i<40;i++){const u=frac(t*.45+i*.618);o+=C(625+u*100*frac(i*.31)-u*u*330*frac(i*.53),155+u*220*frac(i*.71+.2),3.5,"",fill("var(--marine-2)",1-u));}
+    o+=C(420,280,22,"body")+R(398,306,44,60,"body")+L(405,366,395,400,"ln",'style="stroke-width:10"')+L(435,366,448,400,"ln",'style="stroke-width:10"')+P("M396 274 Q420 232 444 274Z","",fill("#e0a21c"));
+    o+=T(300,80,"Air duct from compressor");}
+  if(id==="plastic"){const u=frac(t*.2), g=clamp(u*1.6,0,1), w=14+g*76;
+    o+=R(260,100,70,300,"mat2")+R(470,100,70,300,"mat2")+P("M330 130 H370 V180 L330 215Z M470 130 H430 V180 L470 215Z","mat2");
+    o+=P(`M382 120 H418 V180 C${400+w*.9} 200 ${400+w*.78} 215 ${400+w*.78} 250 V360 Q400 ${360+g*50} ${400-w*.78} 360 V250 C${400-w*.78} 215 ${400-w*.9} 200 382 180Z`,"",'style="fill:var(--sky);fill-opacity:.6;stroke:var(--marine-2);stroke-width:4"');
+    o+=line([[400,20],[400,125]])+flow([[400,20],[400,125],[400,230+g*60]],t,8,"var(--marine)",.8)+T(200,250,"Mold")+T(520,60,"Air in");}
+  return o;
+}
+
+/* ---------- topics ---------- */
+const TOPICS=[
+{id:"intro",group:"Basics",name:"What is a compressor?",short:"Pressure rises as volume falls",vb:[800,440],
+ intro:"A compressor is a machine used to increase the pressure of a gas by decreasing its volume. Watch the molecules crowd together as the volume falls.",
+ daily:true,
+ 
+ defaults:{v:35,P1:100,n:"1.4"},
+ controls:[seg("n","Process","1.4",[["1","Isothermal n = 1"],["1.4","Isentropic n = 1.4"]])],
+ draw(p,t,u){
+  const f=u.playing?.5+.5*Math.cos(t*1.3):0, v=lerp(p.v,100,f)/100, Pn=p.P1*Math.pow(1/v,+p.n), k=clamp((Pn-p.P1)/(p.P1*5),0,1);
+  const x=60,y=130,W=440,H=170,px=x+W*v;
+  let o=R(x,y,W,H,"hole")+gas(x,y,px-x,H,70,t,k,.45)+R(px,y-6,26,H+12,"body")+R(px+26,y+H/2-12,W-v*W+50,24,"mat2")+L(x,y,x+W+30,y,"ln",'style="stroke-width:6"')+L(x,y+H,x+W+30,y+H,"ln",'style="stroke-width:6"')+L(x,y,x,y+H,"ln",'style="stroke-width:6"');
+  o+=arrow(px+W*(1-v)+150,y+H/2,px+W*(1-v)+82,y+H/2,"var(--hot)",5)+dim(x,px,y+H+50,"Volume V");
+  const gx=690,gy=170,a=PI*.75+PI*1.5*clamp(Pn/1200,0,1);
+  o+=C(gx,gy,80,"hole",'style="stroke-width:5"');for(let i=0;i<=6;i++){const b=PI*.75+PI*1.5*i/6;o+=L(gx+62*Math.cos(b),gy+62*Math.sin(b),gx+74*Math.cos(b),gy+74*Math.sin(b),"thin");}
+  o+=L(gx,gy,gx+60*Math.cos(a),gy+60*Math.sin(a),"ln",'style="stroke:var(--hot);stroke-width:5"')+C(gx,gy,7,"body")+T(gx,gy+112,"Pressure P","t-b")+T(gx,64,"Pressure gauge","t-m");
+  o+=T(280,70,"Volume down, pressure up","t-b");
+  return o;
+ },
+},
+
+{id:"uses",group:"Basics",name:"Uses of compressed air",short:"Seven applications",vb:[800,460],
+ intro:"Pick an application to see compressed air doing the work.",
+ defaults:{use:"tools"},
+ controls:[seg("use","Application","tools",USES.map(u=>[u[0],u[1]]))],
+ draw(p,t){return useScene(p.use,t);},
+},
+
+{id:"reciprocating",group:"Types of compressor",name:"Reciprocating compressor",short:"High pressure, low capacity",vb:[800,500],
+ intro:"High pressure, low capacity. A crank moves a piston up and down in a cylinder. Watch the valves open and close through intake, compression and delivery.",
+ defaults:{},
+ controls:[],
+ draw(p,t){
+  const a=((t*2.2)%TAU+TAU)%TAU, r=55, rod=150, cx=400, cy=430;
+  const px=cx+r*Math.sin(a), py=cy-r*Math.cos(a), wy=py-Math.sqrt(rod*rod-(px-cx)**2), top=wy-30;
+  const intake=a<PI, comp=!intake&&a<1.6*PI, deliver=!intake&&!comp;
+  const dens=intake?.22:comp?.22+.78*(a-PI)/(.6*PI):1;
+  let o=R(318,345,164,150,"mat2",'rx="22"')+C(cx,cy,66,"hole");
+  o+=line([[200,100],[372,100],[372,146]],"pipe",'style="stroke-width:10"')+line([[428,146],[428,100],[600,100]],"pipe",'style="stroke-width:10"');
+  if(intake)o+=flow([[200,100],[372,100],[372,176]],t,6);
+  if(deliver)o+=flow([[428,176],[428,100],[600,100]],t,8,"var(--hot)");
+  o+=R(350,142,100,30,"mat")+R(358,170,84,175,"hole");
+  for(let i=0;i<6;i++)o+=L(346,182+i*26,358,182+i*26,"ln")+L(442,182+i*26,454,182+i*26,"ln");
+  o+=R(360,152+(intake?10:0),24,9,"body")+R(416,152+(deliver?-8:0),24,9,"body");
+  o+=gas(360,172,80,Math.max(0,top-172),20,t,dens,.4)+R(361,top,78,30,"body");
+  o+=L(cx,wy,px,py,"ln",'style="stroke-width:9"')+L(cx,cy,px,py,"ln",'style="stroke-width:7"')+C(px,py,9,"mat")+C(cx,cy,11,"mat")+C(cx,wy,5,"hole");
+  o+=T(250,150,"Suction valve","t-b")+T(550,150,"Discharge valve","t-b");
+  o+=T(560,225,"Piston","t-b","start")+L(442,222,552,222,"thin")+T(560,290,"Cylinder","t-b","start")+L(454,286,552,286,"thin");
+  o+=T(225,330,"Connecting rod","t-b")+L(290,326,392,326,"thin")+T(225,445,"Crankshaft","t-b")+L(282,441,386,441,"thin");
+  const st=intake?["Intake","Piston moves down. The suction valve opens and air enters."]:comp?["Compression","Piston moves up with both valves closed. Pressure rises."]:["Delivery","The discharge valve opens and compressed air leaves."];
+  o+=T(cx,36,st[0],"t-hot")+T(cx,62,st[1],"t-m");
+  return o;
+ },
+},
+
+{id:"centrifugal",group:"Types of compressor",name:"Centrifugal compressor",short:"Low pressure, high capacity",vb:[800,460],
+ intro:"Low pressure, high capacity. Air enters at the eye of a spinning impeller, is flung outward, and gains pressure as it slows in the casing.",
+ defaults:{rpm:70,blades:9},
+ controls:[],
+ draw(p,t){
+  const cx=300,cy=240,sp=p.rpm/100;
+  let o=P(`M${cx} ${cy-165} C${cx+225} ${cy-165} ${cx+225} ${cy+185} ${cx} ${cy+185} C${cx-190} ${cy+185} ${cx-190} ${cy-120} ${cx-20} ${cy-140} L${cx+10} ${cy-135} H690 V${cy-190} H${cx}Z`,"mat");
+  o+=C(cx,cy,130,"hole");
+  for(let i=0;i<p.blades;i++){const a=i*TAU/p.blades+t*sp*5;let d="";for(let j=0;j<=12;j++){const q=j/12,rr=35+q*90,b=a-q*1.1;d+=`${j?"L":"M"}${cx+rr*Math.cos(b)} ${cy+rr*Math.sin(b)}`;}o+=P(d,"ln",'style="stroke-width:7;stroke-linecap:round"');}
+  o+=C(cx,cy,34,"body")+C(cx,cy,12,"hole");
+  for(let i=0;i<70;i++){const q=frac(t*(.15+sp*.55)+i*.618),a=frac(i*.754878)*TAU+q*3.4,rr=18+q*140;o+=C(cx+rr*Math.cos(a),cy+rr*Math.sin(a),3.5,"",fill(gasCol(q*.75)));}
+  o+=flow([[cx,cy-165],[470,cy-163],[780,cy-163]],t,16,"var(--hot)",.2+sp*.5);
+  o+=T(cx-190,cy+190,"P"+SUB("1")+" in at center","t-b")+arrow(cx-150,cy+160,cx-20,cy+18,"var(--hot)",2)+T(740,cy-205,"P"+SUB("2")+" out","t-hot");
+  const bar=(y,l,v)=>T(560,y-10,l,"","start")+R(560,y,200,22,"hole")+R(560,y,200*v,22,"",fill("var(--marine-2)"));
+  o+=bar(240,"Pressure rise",.3*sp*sp+.02)+bar(320,"Capacity (flow)",.95*sp)+T(660,372,"relative to other types","t-m");
+  return o;
+ },
+},
+
+{id:"rotary",group:"Types of compressor",name:"Rotary compressor",short:"Medium pressure, low capacity",vb:[800,460],
+ intro:"Medium pressure, low capacity. Rotating parts trap pockets of air and shrink them on the way to the outlet.",
+ defaults:{type:"vane",rpm:50,vanes:6},
+ controls:[seg("type","Design","vane",[["vane","Sliding vane"],["screw","Screw"]])],
+ draw(p,t){
+  const sp=p.rpm/100; let o="";
+  if(p.type==="vane"){
+    const cx=400,cy=235,Rc=165,rr=118,e=Rc-rr,ox=cx-e,N=p.vanes,rot=t*sp*2.2;
+    const rho=a=>e*Math.cos(a)+Math.sqrt(Rc*Rc-(e*Math.sin(a))**2), pt=(a,d)=>[ox+d*Math.cos(a),cy+d*Math.sin(a)];
+    const inA=PI*1.34,outA=PI*.72;
+    o+=line([pt(inA,rho(inA)+90),pt(inA,rho(inA))],"pipe",'style="stroke-width:40"')+line([pt(outA,rho(outA)+90),pt(outA,rho(outA))],"pipe",'style="stroke-width:30"');
+    o+=C(cx,cy,Rc,"hole",'style="stroke-width:8"');
+    for(let i=0;i<N;i++){const a0=rot+i*TAU/N,pts=[];for(let j=0;j<=10;j++){const a=a0+j*TAU/N/10;pts.push(pt(a,rho(a)-4));}for(let j=10;j>=0;j--){pts.push(pt(a0+j*TAU/N/10,rr));}
+      const mid=(((a0+PI/N)%TAU)+TAU)%TAU, k=mid<PI?clamp(mid/(PI*.75),0,1):0;o+=poly(pts,fill(gasCol(k),.65));
+      for(let j=0;j<5;j++){const a=a0+(j+.5)*TAU/N/5,d=lerp(rr+6,rho(a)-10,frac(j*.618+i*.31));if(rho(a)-rr<22)continue;const q=pt(a,d);o+=C(q[0],q[1],3.4,"",fill("var(--marine)"));}}
+    o+=C(ox,cy,rr,"mat");for(let i=0;i<N;i++){const a=rot+i*TAU/N,q=pt(a,rr-42),s=pt(a,rho(a)-3);o+=L(q[0],q[1],s[0],s[1],"ln",'style="stroke-width:9;stroke-linecap:round"');}
+    o+=C(ox,cy,26,"body")+L(ox,cy,ox+22*Math.cos(rot),cy+22*Math.sin(rot),"ln",'style="stroke:#fff;stroke-width:4"');
+    o+=P(`M${ox-62} ${cy} A62 62 0 0 1 ${ox} ${cy-62}`,"ln",'style="stroke-width:4"')+head(ox+4,cy-62,.1,"var(--marine)",15);
+    o+=T(190,60,"P"+SUB("1")+" suction","t-b")+T(190,425,"P"+SUB("2")+" discharge","t-hot")+T(680,230,"Pockets shrink")+T(680,256,"as they travel");
+  } else {
+    o+=R(130,110,540,240,"hole",'rx="20" style="stroke-width:7"');
+    const warp=q=>q-.28*q*q; /* pitch tightens toward discharge */
+    for(let row=0;row<2;row++){const y=row?232:128,h=100;o+=R(150,y,500,h,"mat",'rx="14"');
+      for(let i=0;i<11;i++){const q=frac(i/11+t*sp*.18),x=150+500*warp(q)/.72,sk=(row?-1:1)*34*(1-q*.45);if(x>155&&x<645)o+=L(clamp(x-sk,153,647),y+5,clamp(x+sk,153,647),y+h-5,"ln",'style="stroke-width:9;stroke-linecap:round"');}}
+    for(let i=0;i<48;i++){const q=frac(i/48+t*sp*.18),x=150+500*warp(q)/.72;o+=C(x,i%2?124+((i*7)%30):336-((i*11)%30),4,"",fill(gasCol(q)));}
+    o+=line([[20,230],[130,230]],"pipe",'style="stroke-width:44"')+line([[670,230],[780,230]],"pipe",'style="stroke-width:26"');
+    o+=flow([[20,230],[135,230]],t,6,"var(--marine-2)",.3+sp)+flow([[668,230],[790,230]],t,9,"var(--hot)",.3+sp);
+    o+=T(70,190,"P"+SUB("1"),"t-b")+T(730,190,"P"+SUB("2"),"t-hot")+T(400,80,"Two meshing screws")+T(400,400,"Air pockets move along and get smaller");
+  }
+  return o;
+ },
+},
+
+{id:"single",group:"Performance",name:"Single-stage, single-acting",short:"Cycle, principles and formulas",vb:[800,505],cyc:true,
+ intro:"One stage, compressing on one side of the piston. The cylinder, crank and P-V diagram move together through points 1, 2, 3 and 4.",
+ 
+ defaults:{P1:100,P2:700,n:1.35,c:5},
+ controls:[scrub],
+ draw(p,t,u){
+  const k=cycle(p), s=stateAt(p,k,u.pos), heat=(s.P-p.P1)/(k.Ppk-p.P1||1);
+  const cx=150,hy=80,H=200,w=150,py=hy+H*s.V/k.V1;
+  let o=line([[20,50],[110,50],[110,hy]],"pipe")+line([[190,hy],[190,50],[285,50]],"pipe");
+  if(s.in)o+=flow([[20,50],[110,50],[110,hy+30]],t,8,"var(--marine-2)",1.2);
+  if(s.out)o+=flow([[190,hy+10],[190,50],[285,50]],t,8,"var(--hot)",1.2);
+  o+=R(cx-w/2,hy,w,H+30,"hole")+gas(cx-w/2+2,hy+2,w-4,py-hy-2,40,t,heat,.45);
+  const cc=400,rad=H/k.V1/2,th=TAU*u.pos,pin=[cx+rad*Math.sin(th),cc+rad*Math.cos(th)];
+  o+=R(cx-w/2+3,py,w-6,26,"body")+L(cx,py+16,pin[0],pin[1],"ln",'style="stroke-width:11;stroke-linecap:round"')+C(cx,cc,rad,"dash")+L(cx,cc,pin[0],pin[1],"ln",'style="stroke-width:8"')+C(cx,cc,9,"body")+C(pin[0],pin[1],7,"hole")+C(cx,py+16,6,"hole");
+  o+=L(cx-w/2,hy,cx-w/2,hy+H+30,"ln",'style="stroke-width:6"')+L(cx+w/2,hy,cx+w/2,hy+H+30,"ln",'style="stroke-width:6"')+L(cx-w/2,hy,cx+w/2,hy,"ln",'style="stroke-width:6"');
+  o+=L(95,hy+(s.in?18:3),125,hy+3,"ln",'style="stroke:var(--cool);stroke-width:6"')+L(175,hy-(s.out?14:-3),205,hy+3,"ln",'style="stroke:var(--hot);stroke-width:6"');
+  o+=T(40,32,"P"+SUB("1"),"t-b")+T(265,32,"P"+SUB("2"),"t-hot");
+  /* P-V */
+  const gx=380,gy=360,gw=360,gh=270,Pm=k.Ppk*1.12,X=v=>gx+v/(k.V1*1.06)*gw,Y=q=>gy-q/Pm*gh,map=a=>a.map(([v,q])=>[X(v),Y(q)]);
+  const comp=map(curve(p.P1,k.V1,p.P1,k.Ppk,p.n)), exp=k.delivers?map(curve(p.P2,k.c,p.P2,p.P1,p.n)):[...comp].reverse();
+  o+=axes(gx,gy,gw,gh);
+  if(k.delivers){o+=poly([...comp,...exp],fill("var(--marine-2)",.15));o+=line([...comp,...exp,comp[0]],"ln",'style="stroke-width:3"');}else o+=line(comp,"ln",'style="stroke-width:3"');
+  const pts=k.delivers?[["1",k.V1,p.P1,14,4],["2",k.V2,p.P2,12,-10],["3",k.c,p.P2,-12,-10],["4",k.V4,p.P1,-4,24]]:[["1",k.V1,p.P1,14,4]];
+  pts.forEach(([n,v,q,dx,dy])=>o+=C(X(v),Y(q),5,"body")+T(X(v)+dx,Y(q)+dy,n,"t-b"));
+  [[p.P1,"P"+SUB("1")],[k.delivers?p.P2:k.Ppk,k.delivers?"P"+SUB("2"):"peak"]].forEach(([q,l])=>o+=L(gx,Y(q),gx+8,Y(q),"ln")+T(gx-8,Y(q)+6,l,"","end"));
+  [0,k.c,k.V1].forEach(v=>o+=L(X(v),gy,X(v),gy+88,"dash"));
+  o+=dim(X(0),X(k.c),gy+40,"")+T(X(0)-6,gy+46,"V"+SUB("c"),"","end")+dim(X(k.c),X(k.V1),gy+40,"V"+SUB("D"));
+  if(k.delivers){o+=L(X(k.V4),Y(p.P1),X(k.V4),gy+84,"dash")+dim(X(k.V4),X(k.V1),gy+82,"V"+SUB("1")+"′");}
+  o+=C(X(s.V),Y(s.P),9,"",'style="fill:var(--hot);stroke:#fff;stroke-width:3"');
+  o+=T(560,40,s.name,"t-b");
+  return o;
+ },
+},
+
+{id:"double",group:"Performance",name:"Double-acting, single-stage",short:"Both piston faces work",vb:[800,480],cyc:true,
+ intro:"Air is compressed on both sides of the piston, so every stroke delivers. One side takes in air while the other compresses it.",
+ 
+ defaults:{d:50},
+ controls:[scrub],
+ draw(p,t,u){
+  const q={P1:100,P2:600,n:1.3,c:7},k=cycle(q),a=stateAt(q,k,u.pos),b=stateAt(q,k,frac(u.pos+.5));
+  const x=150,W=500,y=70,H=130,th=20,pos=(a.V-k.c)*(W-th-44)+22, px=x+pos, rodH=12+p.d*.45;
+  const hk=s=>(s.P-q.P1)/(q.P2-q.P1);
+  let o=line([[60,40],[x+30,40],[x+30,y]])+line([[x+W-30,y],[x+W-30,40],[740,40]])+line([[60,235],[x+30,235],[x+30,y+H]])+line([[x+W-30,y+H],[x+W-30,235],[740,235]]);
+  o+=R(x,y,W,H,"hole")+gas(x+2,y+2,px-x-2,H-4,Math.round(34),t,hk(a),.45)+gas(px+th,y+2,x+W-px-th-2,H-4,30,t,hk(b),.45);
+  o+=R(px+th,y+H/2-rodH/2,x+W-px-th+90,rodH,"mat2")+R(px,y+2,th,H-4,"body")+R(x,y,W,H,"",'style="fill:none;stroke:var(--marine);stroke-width:6"');
+  /* valves: suction at top-left and bottom-right, discharge at the opposite corners */
+  const port=(pts,on,col)=>on?flow(pts,t,6,col,1.3):"";
+  o+=port([[60,40],[x+30,40],[x+30,y+24]],a.in,"var(--marine-2)")+port([[x+30,y+H-20],[x+30,235],[60,235]],a.out,"var(--hot)");
+  o+=port([[740,235],[x+W-30,235],[x+W-30,y+H-24]],b.in,"var(--marine-2)")+port([[x+W-30,y+20],[x+W-30,40],[740,40]],b.out,"var(--hot)");
+  o+=T(70,22,"in","t-cool")+T(70,262,"out","t-hot")+T(730,22,"out","t-hot")+T(730,262,"in","t-cool")+T(762,y+H/2+6,"d","t-b");
+  o+=T(280,32,a.name.replace(/ \d.*/,""),"t-b")+T(520,32,b.name.replace(/ \d.*/,""),"t-b");
+  const gx=180,gy=440,gw=440,gh=135,X=v=>gx+(v-k.c)*gw,Y=P_=>gy-P_/660*gh;
+  const loop=[...curve(q.P1,k.V1,q.P1,q.P2,q.n),...curve(q.P2,k.c,q.P2,q.P1,q.n)];
+  const A=loop.map(([v,P_])=>[X(v),Y(P_)]),B=loop.map(([v,P_])=>[2*gx+gw-X(v),Y(P_)]);
+  o+=axes(gx-20,gy+4,gw+40,gh,"V","P");
+  o+=poly(A,'style="fill:var(--marine-2);fill-opacity:.12;stroke:var(--marine-2);stroke-width:3"')+poly(B,'style="fill:var(--hot);fill-opacity:.1;stroke:var(--hot);stroke-width:3"');
+  o+=C(X(a.V),Y(a.P),8,"",'style="fill:var(--marine);stroke:#fff;stroke-width:3"')+C(2*gx+gw-X(b.V),Y(b.P),8,"",'style="fill:var(--hot);stroke:#fff;stroke-width:3"');
+  o+=T(80,360,"Left face","t-cool")+T(720,360,"Rod face","t-hot");
+  return o;
+ },
+},
+
+{id:"two",group:"Performance",name:"Two-stage with intercooler",short:"Cooling between stages saves work",vb:[800,540],
+ intro:"Air is compressed to an interstage pressure Pₓ, cooled back to t₁, then compressed to P₂. Watch Pₓ move: total work is smallest at the ideal pressure.",
+ 
+ defaults:{q:50,P1:100,P2:700,T1:27,n:1.35,V:.1},
+ controls:[],
+ draw(p,t,u){
+  p={...p,q:u.playing?50+36*Math.sin(t*.45):50};
+  const rt=p.P2/p.P1,Px=p.P1*Math.pow(rt,p.q/100),e=texp(p.n),T1=p.T1+273.15,Tx=T1*Math.pow(Px/p.P1,e),T2=T1*Math.pow(p.P2/Px,e);
+  let o=line([[10,100],[70,100]])+line([[170,80],[300,80],[330,100],[500,100],[540,80],[580,80]])+line([[660,80],[785,80]]);
+  o+=flow([[10,100],[70,100]],t,3)+flow([[170,80],[300,80],[335,100]],t,7,"var(--hot)")+flow([[335,100],[500,100]],t,8,gasCol(.35))+flow([[500,100],[540,80],[580,80]],t,4,"var(--marine-2)")+flow([[660,80],[785,80]],t,5,"var(--hot)");
+  const cyl=(x,w,ph,k)=>{const s=(1+Math.sin(t*3+ph))/2,y=75+s*60;return R(x,60,w,120,"hole")+gas(x+2,62,w-4,y-62,Math.round(w/4),t,(1-s)*k,.5)+R(x+3,y,w-6,20,"body")+L(x+w/2,y+20,x+w/2,200,"ln",'style="stroke-width:8"')+R(x,60,w,120,"",'style="fill:none;stroke:var(--marine);stroke-width:4"');};
+  const hpw=clamp(100*Math.sqrt(p.P1/Px)*1.2,46,100);
+  o+=cyl(70,100,0,1)+cyl(620-hpw/2,hpw,PI,1);
+  o+=R(300,62,220,76,"mat",'rx="12"');const z=[];for(let i=0;i<=9;i++)z.push([318+i*20,i%2?120:80]);o+=line(z,"ln",'style="stroke:var(--cool);stroke-width:4"')+flow([[410,25],[410,62]],t,3,"var(--cool)",.8)+flow([[410,138],[410,180]],t,3,"var(--hot)",.8);
+  o+=T(410,18,"Intercooler (water)","t-m")+T(120,215,"1st stage","t-b")+T(620,215,"2nd stage","t-b");
+  const tl=(x,y,a,b,c="")=>T(x,y,a,c)+T(x,y+22,b,"t-m");
+  o+=tl(38,40,"P"+SUB("1"),"t"+SUB("1"))+tl(235,40,`P${SUB("x")}`,"t"+SUB("x"),"t-hot")+tl(552,32,"t"+SUB("1"),"cooled")+tl(735,40,"P"+SUB("2"),"hot","t-hot");
+  /* P-V */
+  const gx=60,gy=500,gw=320,gh=220,X=v=>gx+v/(p.V*1.06)*gw,Y=q=>gy-q/(p.P2*1.1)*gh,m=a=>a.map(([v,q])=>[X(v),Y(q)]);
+  const s1=m(curve(p.P1,p.V,p.P1,Px,p.n)),s2=m(curve(p.P1,p.V,Px,p.P2,p.n)),Vx=p.V*p.P1/Px,c2=m(curve(Px,Vx,Px,p.P2,p.n));
+  o+=axes(gx,gy,gw,gh);
+  o+=poly([[X(0),Y(p.P1)],...s1,...c2,[X(0),Y(p.P2)]],fill("var(--marine-2)",.15));
+  o+=poly([...s2,...[...c2].reverse()],fill("var(--ok)",.35));
+  o+=line(s2,"dash")+line(s1,"ln",'style="stroke-width:3"')+line([s1[s1.length-1],c2[0]],"ln",'style="stroke:var(--cool);stroke-width:3"')+line(c2,"ln",'style="stroke-width:3"')+line([[X(0),Y(p.P2)],c2[c2.length-1]],"ln")+line([[X(0),Y(p.P1)],s1[0]],"ln");
+  [[p.P1,"P"+SUB("1")],[Px,"P"+SUB("x")],[p.P2,"P"+SUB("2")]].forEach(([q,l])=>o+=T(gx-8,Y(q)+6,l,"","end")+L(gx,Y(q),gx+8,Y(q)));
+  o+=T(260,282,"green = work saved","t-m");
+  /* total work vs Px */
+  const ax=480,aw=270,W=q=>{const x=p.P1*Math.pow(rt,q/100);return power(p.P1,x,p.V,p.n)+power(x,p.P2,p.V*p.P1/x,p.n);};
+  const lo=W(50),hi=W(10),Yw=w=>gy-30-(w-lo)/(hi-lo||1)*160,Xq=q=>ax+(q-10)/80*aw,pts=[];for(let q=10;q<=90;q+=2)pts.push([Xq(q),Yw(W(q))]);
+  o+=axes(ax,gy,aw,gh,"Pₓ","W")+line(pts,"ln",'style="stroke-width:4"')+L(Xq(50),gy,Xq(50),Yw(lo),"dash")+C(Xq(50),Yw(lo),6,"",fill("var(--ok)"))+T(Xq(50),gy+26,"ideal","t-m");
+  o+=C(Xq(p.q),Yw(W(p.q)),9,"",'style="fill:var(--hot);stroke:#fff;stroke-width:3"')+T(Xq(50),300,"Total work vs Pₓ","t-b");
+  return o;
+ },
+},
+
+{id:"multi",group:"Performance",name:"Three-stage and multistage",short:"Equal pressure ratios",vb:[800,540],
+ intro:"Add stages with an intercooler between each. Under ideal conditions every stage has the same pressure ratio.",
+ 
+ defaults:{s:"3",P1:100,P2:2000,n:1.35,V:.1},
+ controls:[seg("s","Number of stages s","3",[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]])],
+ draw(p,t){
+  const s=+p.s,rt=p.P2/p.P1,P_=i=>p.P1*Math.pow(rt,i/s),name=i=>i===0?"P"+SUB("1"):i===s?"P"+SUB("2"):s<=3?"P"+SUB(i===1?"x":"y"):"P"+SUB("x"+i);
+  let o="";const gap=760/s;
+  o+=line([[5,70],[795,70]],"pipe",'style="stroke-width:8"')+flow([[5,70],[795,70]],t,26,"var(--marine-2)",.12,4);
+  for(let i=0;i<s;i++){const x=20+gap*i+gap*.34,w=Math.max(30,72*Math.pow(.84,i)),ph=(1+Math.sin(t*3+i*PI))/2,y=100+ph*45;
+    o+=R(x-w/2,82,w,105,"hole")+gas(x-w/2+2,84,w-4,y-84,12,t,1-ph,.5)+R(x-w/2+2,y,w-4,16,"body")+L(x,y+16,x,205,"ln",'style="stroke-width:7"')+R(x-w/2,82,w,105,"",'style="fill:none;stroke:var(--marine);stroke-width:3"')+T(x,230,`${i+1}`,"t-b");
+    if(i<s-1){const ix=x+gap*.5;o+=R(ix-22,48,44,44,"mat",'rx="8"')+line([[ix-15,80],[ix-9,60],[ix-3,80],[ix+3,60],[ix+9,80],[ix+15,60]],"ln",'style="stroke:var(--cool);stroke-width:3"')+T(ix,34,name(i+1),"t-hot");}}
+  o+=T(18,34,"P"+SUB("1"),"t-b")+T(780,34,"P"+SUB("2"),"t-hot");
+  const gx=70,gy=500,gw=320,gh=220,X=v=>gx+v/(p.V*1.06)*gw,Y=q=>gy-q/(p.P2*1.08)*gh,m=a=>a.map(([v,q])=>[X(v),Y(q)]);
+  o+=axes(gx,gy,gw,gh);
+  const path=[[X(p.V),Y(p.P1)]];
+  for(let i=0;i<s;i++){const a=P_(i),V0=p.V*p.P1/a,c=m(curve(a,V0,a,P_(i+1),p.n));path.push(...c);o+=L(gx,Y(P_(i+1)),c[c.length-1][0],Y(P_(i+1)),"dash");}
+  o+=poly([[gx,Y(p.P1)],...path,[gx,Y(p.P2)]],fill("var(--marine-2)",.15))+line(m(curve(p.P1,p.V,p.P1,p.P2,p.n)),"dash")+line(path,"ln",'style="stroke-width:3"')+line(m(curve(p.P1,p.V,p.P1,p.P2,1)),"ln",'style="stroke:var(--ok);stroke-width:2;stroke-dasharray:3 4"');
+  o+=T(gx-8,Y(p.P1)+6,"P"+SUB("1"),"","end")+T(gx-8,Y(p.P2)+6,"P"+SUB("2"),"","end")+T(285,300,"green: isothermal","t-m");
+  const bx=470,all=[1,2,3,4,5,6].map(i=>power(p.P1,p.P2,p.V,p.n,i)),mx=all[0];
+  o+=T(610,272,"Relative power by stages","t-b")+L(bx,gy,bx+300,gy);
+  all.forEach((w,i)=>{const h=w/mx*180,x=bx+8+i*49,on=i+1===s;o+=R(x,gy-h,34,h,"",fill(on?"var(--hot)":"var(--marine-2)",on?1:.65))+T(x+17,gy+24,i+1);});
+  return o;
+ },
+},
+
+{id:"cr",group:"Performance",name:"Centrifugal and rotary performance",short:"No clearance volume",vb:[800,460],
+ intro:"These machines deliver continuously, so the ideal P-V diagram has no clearance volume. The inlet flow is V₁.",
+ 
+ defaults:{m:"cent",P1:100,P2:250,n:1.4,V:1},
+ controls:[seg("m","Machine","cent",[["cent","Centrifugal"],["rot","Rotary"]])],
+ draw(p,t){
+  const cx=180,cy=230;let o="";
+  if(p.m==="cent"){o+=R(cx-55,70,110,90,"body",'rx="18"')+L(cx,160,cx,205,"ln",'style="stroke-width:10"')+P(`M${cx-100} 205 H${cx+100} V225 H300 V250 H${cx+80} V268 H${cx+30} V360 H${cx-30} V268 H${cx-100}Z`,"mat");
+    for(let i=0;i<9;i++){const x=cx-90+frac(i/9+t*.8)*180;o+=L(x,214,x-8,258,"ln",'style="stroke-width:4"');}
+    o+=flow([[cx,420],[cx,260],[cx+60,237],[345,237]],t,14,"var(--marine-2)",.5)+T(cx+50,400,"P"+SUB("1")+", V"+SUB("1"),"t-b","start")+T(330,200,"P"+SUB("2"),"t-hot");
+  } else {o+=line([[cx,40],[cx,110]],"pipe",'style="stroke-width:30"')+line([[cx,340],[cx,420]],"pipe",'style="stroke-width:26"')+C(cx,cy,125,"hole",'style="stroke-width:7"')+C(cx-30,cy,90,"mat");
+    for(let i=0;i<6;i++){const a=i*TAU/6+t*2,e=30,d=e*Math.cos(a)+Math.sqrt(125*125-(e*Math.sin(a))**2);o+=L(cx-30+50*Math.cos(a),cy+50*Math.sin(a),cx-30+(d-4)*Math.cos(a),cy+(d-4)*Math.sin(a),"ln",'style="stroke-width:8"');}
+    o+=C(cx-30,cy,20,"body")+flow([[cx,40],[cx,108]],t,4)+flow([[cx,346],[cx,424]],t,4,"var(--hot)")+T(cx+40,50,"P"+SUB("1")+", V"+SUB("1"),"t-b","start")+T(cx+40,420,"P"+SUB("2"),"t-hot","start");}
+  const gx=450,gy=370,gw=290,gh=270,X=v=>gx+v/1.15*gw,Y=q=>gy-q/(p.P2*1.15)*gh,pts=curve(p.P1,1,p.P1,p.P2,p.n).map(([v,q])=>[X(v),Y(q)]);
+  const end=pts[pts.length-1];
+  o+=axes(gx,gy,gw,gh)+poly([[gx,Y(p.P1)],...pts,[gx,Y(p.P2)]],fill("var(--marine-2)",.18))+line([[gx,Y(p.P1)],...pts,[gx,Y(p.P2)]],"ln",'style="stroke-width:3"');
+  o+=C(pts[0][0],pts[0][1],5,"body")+T(pts[0][0]+16,pts[0][1],"1","t-b")+C(end[0],end[1],5,"body")+T(end[0]+10,end[1]-8,"2","t-b");
+  o+=T(gx-8,Y(p.P1)+6,"P"+SUB("1"),"","end")+T(gx-8,Y(p.P2)+6,"P"+SUB("2"),"","end")+L(X(1),Y(p.P1),X(1),gy+50,"dash")+dim(gx,X(1),gy+46,"V"+SUB("1"));
+  const u=frac(t*.25),path=[[gx,Y(p.P1)],...pts,[gx,Y(p.P2)]],n=path.length-1,i=Math.min(n-1,Math.floor(u*n)),f=u*n-i;
+  o+=C(lerp(path[i][0],path[i+1][0],f),lerp(path[i][1],path[i+1][1],f),9,"",'style="fill:var(--hot);stroke:#fff;stroke-width:3"')+T(600,50,"Compression 1→2","t-b");
+  return o;
+ },
+},
+{id:"summary",group:"Summary",name:"Summary of formulas",short:"Formulas, components, how and when to use",vb:[800,275],
+ intro:"One table of every formula in this lab. For each one: the formula, its components, how to use it and when to use it. The chain below shows how the main formulas feed one another when you size a compressor.",
+ defaults:{},controls:[],
+ draw(p,t){
+  const bx=[["Gas","relation","P·V^n = constant"],["Suction","capacity","V1' = mRT1 / P1"],["Compressor","power","from n, P1, V1', P2"],["Efficiency","","ideal ÷ actual power"],["Free air","capacity","Va at air P and T"]];
+  const w=128,gap=34,x0=(800-(5*w+4*gap))/2,y=96;let o="";
+  bx.forEach((b,k)=>{const x=x0+k*(w+gap);
+   o+=`<rect x="${x}" y="${y}" width="${w}" height="110" rx="12" fill="#fff" stroke="var(--marine)" stroke-width="3"/>`;
+   o+=`<circle cx="${x+22}" cy="${y+24}" r="13" fill="var(--marine)"/><text x="${x+22}" y="${y+29}" text-anchor="middle" style="font:700 15px var(--mono);fill:#fff">${k+1}</text>`;
+   o+=`<text x="${x+w/2}" y="${y+62}" text-anchor="middle" style="font:700 17px var(--body);fill:var(--marine)">${b[0]}</text>`;
+   if(b[1])o+=`<text x="${x+w/2}" y="${y+84}" text-anchor="middle" style="font:700 17px var(--body);fill:var(--marine)">${b[1]}</text>`;
+   o+=`<text x="${x+w/2}" y="${y+138}" text-anchor="middle" style="font:500 13px var(--mono);fill:var(--muted)">${b[2]}</text>`;
+   if(k<4){const ax=x+w+2,bx2=x+w+gap-2;o+=arrow(ax,y+55,bx2,y+55,"var(--hot)",3)+`<circle cx="${ax+frac(t*.5+k*.2)*(bx2-ax)}" cy="${y+55}" r="4" fill="var(--hot)"/>`;}
+  });
+  o+=`<text x="400" y="52" text-anchor="middle" style="font:700 20px var(--body);fill:var(--marine)">How the main formulas feed one another</text>`;
+  return o;
+ },
+},
+{id:"practice",group:"Practice",name:"Practice problems",short:"36 problems with worked, checked solutions",vb:[800,380],custom:true,
+ intro:"36 problems, one card at a time, in a build-up order from piston displacement to multi-stage compression. Pick A, B, C or D (or press the key) and the full working opens.",
+ defaults:{},controls:[],
+ draw(p,t){let o="";[0,1,2].forEach(k=>{const y=40+k*100,off=Math.sin(t*1.5+k)*3;o+=R(60,y+off,680,80,"",`style="fill:var(--soft,#dceaf7);stroke:var(--marine-2);stroke-width:2;rx:12"`)+T(100,y+34+off,"Problem "+(k+1),"t-b","start")+R(110,y+48+off,300,8,"",fill("var(--marine-2)",.35))+R(110,y+62+off,220,8,"",fill("var(--marine-2)",.25))+R(540,y+22+off,170,36,"",`style="fill:var(--marine);rx:8"`)+T(625,y+46+off,"Pick an answer","t-m").replace('class="t-m"','class="t-m" style="fill:#fff"');});return o;},
+}
+];
+
+/* ---------- everyday portable compressor (topic 1) ---------- */
+const DPARTS=[
+ /* key, name, function, what to watch, label x, label y, leader end, highlight box */
+ ["motor","Motor","Supplies the power. It turns electricity into rotation and drives the compressor pulley through a belt.","The fan and belt spin while the motor runs, and stop when the pressure switch cuts it off.",345,118,[428,196],[392,190,102,92]],
+ ["crank","Crank case","Houses the crankshaft, which changes the motor's rotation into the up and down motion of the piston. It also holds the lubricating oil.","Look through the round window to see the crank turning the connecting rod.",800,235,[622,240],[526,196,100,82]],
+ ["filter","Inlet filter","Traps dust and dirt so that only clean air enters the cylinder.","Blue air enters through the filter while the piston moves down.",440,28,[486,56],[458,54,62,52]],
+ ["cylinder","Cylinder with piston","The piston draws air in on the way down and squeezes it on the way up, raising its pressure. The fins carry heat away.","Blue means intake. Orange means compressed air leaving for the tank.",770,48,[620,106],[528,60,94,138]],
+ ["tank","Air tank","Stores the compressed air and keeps the supply steady between piston strokes.","The air molecules crowd closer together as the tank pressure rises.",808,352,[724,362],[236,296,490,160]],
+ ["gauge","Pressure gauge","Shows the air pressure so the user knows how much is available.","The needle rises while the tank fills and falls while air is used.",105,150,[256,212],[250,194,56,56]],
+ ["switch","Pressure switch","Protects the tank and saves power. It stops the motor at the cut-out pressure and restarts it at the cut-in pressure.","It reads OFF at the cut-out pressure and ON again at the cut-in pressure.",150,62,[318,158],[298,146,74,70]],
+ ["hose","Connection hose","Carries compressed air from the outlet to a tool, such as a blow gun, spray gun or tire inflator.","Press “Use air” to send air through the hose.",100,344,[156,417],[34,258,330,200]],
+ ["drain","Water drain","Moisture in the air condenses inside the tank. Draining it prevents rust and keeps the air dry.","Water slowly collects at the bottom. Press “Drain water” to empty it.",258,534,[438,472],[422,444,56,48]]
+];
+const daily={part:"motor",P:520,on:true,ang:0,water:.45,use:false,drain:0,tour:false,wait:0};
+function dailyStep(dt){
+  const d=daily;
+  if(d.on&&d.P>=800)d.on=false;else if(!d.on&&d.P<=600)d.on=true;
+  d.P=clamp(d.P+dt*((d.on?55:0)-(d.use?d.P*.1:0)),0,802);
+  if(d.on){d.ang+=dt*8;d.water=clamp(d.water+dt*.01,0,1);}
+  if(d.drain>0){d.drain=Math.max(0,d.drain-dt);d.water=Math.max(0,d.water-dt*.6);}
+  if(d.tour){d.wait+=dt;if(d.wait>6){d.wait=0;const i=DPARTS.findIndex(x=>x[0]===d.part);dailyPick(DPARTS[(i+1)%DPARTS.length][0]);}}
+}
+function dailyDraw(t){
+  const d=daily,a=d.ang,down=Math.sin(a)<0,g=(k,s)=>`<g data-part="${k}">${s}</g>`;
+  const dark='style="fill:#24313d;stroke:#0c1a26;stroke-width:2"';
+  let o=`<defs><linearGradient id="dTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8e4fa"/><stop offset=".45" stop-color="#58b4e3"/><stop offset="1" stop-color="#1f7fb5"/></linearGradient></defs>`;
+  o+=L(30,514,870,514,"thin");
+  /* handle, legs, wheel */
+  o+=P("M262 362 L214 356 L170 190","",'style="fill:none;stroke:#8fa6b8;stroke-width:13;stroke-linecap:round;stroke-linejoin:round"')+L(172,198,160,154,"ln",'style="stroke:#1d2a35;stroke-width:22;stroke-linecap:round"');
+  o+=R(300,446,24,66,"mat2")+R(286,502,52,12,"body");
+  /* tank with viewing window */
+  const wy=d.water*30;
+  o+=g("tank",R(240,300,480,152,"",'rx="74" style="fill:url(#dTank);stroke:var(--marine);stroke-width:3"')+R(300,328,360,98,"hole",'rx="18"')
+     +gas(304,332,352,90-wy,Math.round(d.P/7),t*.4,d.P/1300,.22)+R(484,340,160,34,"hole",'rx="8"')+T(564,364,"Stored air","t-b"));
+  o+=C(642,468,44,"",dark)+C(642,468,24,"",fill("#d8452f"))+C(642,468,7,"hole");
+  /* drain */
+  o+=g("drain",R(305,423-wy,350,wy,"",fill("#2f93c9",.85))+R(436,450,28,18,"mat2")+C(450,478,12,"",fill("#d9a21c"))+L(450,466,450,492,"ln",'style="stroke-width:6"'));
+  if(d.drain>0)for(let i=0;i<5;i++){const q=frac(t*1.8+i/5);o+=C(450,492+q*20,5-q*2,"",fill("#2f93c9"));}
+  /* platform */
+  o+=R(378,272,262,34,"",'rx="5" style="fill:#3a9fd2;stroke:var(--marine);stroke-width:2"');
+  /* belt guard and belt */
+  for(let x=452;x<=566;x+=14)o+=L(x,176,x,214,"thin");o+=L(448,176,570,176,"thin")+L(448,194,570,194,"thin");
+  const belt=`stroke:#1d2a35;stroke-width:7;stroke-dasharray:12 5;stroke-dashoffset:${-a*14}`;
+  o+=L(444,196,576,204,"ln",`style="${belt}"`)+L(576,274,444,278,"ln",`style="${belt}"`);
+  /* discharge pipe, head to tank */
+  const pipe=[[606,74],[668,74],[668,305]];
+  o+=line(pipe,"pipe",'style="stroke:#c08a5a;stroke-width:11"');
+  if(d.on&&!down)o+=flow(pipe,t,9,"var(--hot)",.7);
+  /* crank case */
+  const cx=576,cy=238,pin=[cx+22*Math.sin(a),cy+22*Math.cos(a)],ptop=134+22*Math.cos(a);
+  o+=g("crank",P("M532 272 V222 L548 196 H606 L622 222 V272Z","mat2")+C(cx,cy,32,"hole")+C(cx,cy,22,"dash")+L(cx,cy,pin[0],pin[1],"ln",'style="stroke-width:8;stroke-linecap:round"')+C(cx,cy,7,"body")+R(524,268,106,10,"mat"));
+  /* cylinder, piston, fins */
+  let c=R(546,92,60,106,"hole");
+  if(d.on)c+=gas(548,94,56,ptop-94,16,t,down?0:clamp(-Math.cos(a)*.5+.6,0,1),.45);
+  for(let i=0;i<6;i++)c+=R(528,100+i*16,18,8,"",dark+' rx="3"')+R(606,100+i*16,18,8,"",dark+' rx="3"');
+  c+=R(547,ptop,58,20,"body")+L(576,ptop+12,pin[0],pin[1],"ln",'style="stroke:#24313d;stroke-width:8;stroke-linecap:round"')+C(576,ptop+11,4,"hole")+C(pin[0],pin[1],5,"hole");
+  c+=P("M540 92 V74 Q576 50 612 74 V92Z","mat");
+  o+=g("cylinder",c);
+  /* inlet filter */
+  const inlet=[[392,80],[462,80],[540,80],[562,102]];
+  o+=line([[512,80],[542,80]],"pipe",'style="stroke:#24313d;stroke-width:12"');
+  o+=g("filter",R(462,58,50,44,"",dark+' rx="9"')+L(474,66,474,94,"ln",'style="stroke:#7f95a8"')+L(487,66,487,94,"ln",'style="stroke:#7f95a8"')+L(500,66,500,94,"ln",'style="stroke:#7f95a8"'));
+  if(d.on&&down)o+=flow(inlet,t,9,"var(--marine-2)",.9);
+  /* motor */
+  let m=R(396,200,92,76,"mat2",'rx="14"');for(let i=0;i<5;i++)m+=L(452+i*8,204,452+i*8,272,"thin");
+  m+=C(436,238,40,"",dark)+C(436,238,29,"",fill("#8fa6b8"));
+  for(let i=0;i<5;i++){const b=a*1.7+i*TAU/5;m+=L(436,238,436+27*Math.cos(b),238+27*Math.sin(b),"ln",'style="stroke:#24313d;stroke-width:8;stroke-linecap:round"');}
+  m+=C(436,238,29,"",'style="fill:none;stroke:#cbdae6;stroke-width:2"')+C(436,238,15,"",'style="fill:none;stroke:#cbdae6;stroke-width:2"')+C(436,238,6,"",fill("#0c1a26"));
+  o+=g("motor",m);
+  /* hose and blow gun */
+  const hp=[];for(let i=0;i<=90;i++){const u=i/90,w=u*TAU*6,k=Math.sin(PI*u);hp.push([lerp(334,96,u)+15*Math.sin(w)*k,lerp(244,424,Math.pow(u,.8))+55*Math.sin(PI*u)+13*Math.cos(w)*k]);}
+  let h=line(hp,"",'style="fill:none;stroke:#e08a1e;stroke-width:7;stroke-linejoin:round"')+P("M104 414 H62 L40 421 V430 L62 436 H78 L86 462 H108 L100 432 H104Z","body");
+  if(d.use&&d.P>20){h+=flow(hp,t,22,"#0c2a44",.45,3);for(let i=0;i<22;i++){const q=frac(t*1.7+i*.618),s=frac(i*.377)-.5;h+=C(38-q*34,425+s*q*60,3,"",fill("var(--marine-2)",1-q));}}
+  o+=g("hose",h);
+  /* switch pipe, gauge, switch */
+  o+=line([[334,212],[334,302]],"pipe",'style="stroke-width:11"')+line([[300,222],[334,222]],"pipe",'style="stroke-width:9"')+R(322,236,24,16,"",fill("#d9a21c"));
+  const na=PI*.75+PI*1.5*d.P/1000;
+  let ga=C(278,222,26,"hole",'style="stroke:#1d2a35;stroke-width:5"');for(let i=0;i<=5;i++){const b=PI*.75+PI*1.5*i/5;ga+=L(278+16*Math.cos(b),222+16*Math.sin(b),278+21*Math.cos(b),222+21*Math.sin(b),"thin");}
+  ga+=L(278,222,278+20*Math.cos(na),222+20*Math.sin(na),"ln",'style="stroke:var(--hot);stroke-width:4"')+C(278,222,4,"body");
+  o+=g("gauge",ga);
+  o+=g("switch",R(306,164,58,48,"",dark+' rx="8"')+R(322,150,26,16,"",fill("#1584c4")+' rx="4"')+T(335,195,d.on?"ON":"OFF","t-w"));
+  /* highlight and labels */
+  const sel=DPARTS.find(x=>x[0]===d.part),[bx,by,bw,bh]=sel[7];
+  o+=R(bx,by,bw,bh,"",`rx="14" style="fill:none;stroke:var(--hot);stroke-width:4;stroke-dasharray:10 7;stroke-dashoffset:${-t*30}"`);
+  DPARTS.forEach((x,i)=>{const [k,n,,,lx,ly,end]=x,on=k===d.part,txt=`${i+1} ${n}`,w=txt.length*9.7+22,sx=clamp(end[0],lx-w/2,lx+w/2),sy=end[1]>ly?ly+16:ly-16;
+    o+=g(k,L(sx,sy,end[0],end[1],"ln",`style="stroke:${on?"var(--hot)":"var(--marine)"};stroke-width:${on?3:1.6}"`)+C(end[0],end[1],on?6:4,"",fill(on?"var(--hot)":"var(--marine)"))
+      +R(lx-w/2,ly-17,w,34,"",`rx="17" style="fill:${on?"var(--hot)":"#fff"};stroke:${on?"var(--hot)":"var(--marine)"};stroke-width:2"`)+`<text x="${lx}" y="${ly+6}" text-anchor="middle" style="font-size:16px;font-weight:600;fill:${on?"#fff":"var(--marine)"}">${txt}</text>`);});
+  const msg=d.on?(d.use?"Motor running while air is used":"Motor running: filling the tank"):(d.use?"Motor off: using stored air":"Cut-out reached: motor stopped");
+  o+=T(868,546,msg,"t-m","end");
+  return o;
+}
+function dailyHTML(){
+  return `<section class="daily" id="daily">
+    <div class="dhead"><div><h2>A common compressor in daily life</h2><p>Portable reciprocating air compressor. Click a label or part to learn its function.</p></div></div>
+    <div class="work">
+      <div class="panel"><div class="dscroll"><svg id="svg2" viewBox="0 0 900 560" role="img" aria-label="Animated portable air compressor with nine labeled parts"></svg></div>
+        <div class="stagebar"><span>Click a label or part</span><div><button type="button" id="dtour"></button><button type="button" id="duse"></button><button type="button" id="ddrain">Drain water</button><button type="button" id="dfull">Full screen compressor</button></div></div></div>
+      <div class="panel controls"><div class="fn" id="dinfo" aria-live="polite"></div><div class="ctl"><span class="lb" id="dlb">Parts, in order of the tour</span><div class="seg" role="group" aria-labelledby="dlb">${DPARTS.map((x,i)=>`<button type="button" data-d="${x[0]}">${i+1} ${x[1]}</button>`).join("")}</div></div></div>
+    </div></section>`;
+}
+function dailyInfo(){
+  const i=DPARTS.findIndex(x=>x[0]===daily.part),x=DPARTS[i],el=$("#dinfo");if(!el)return;
+  el.innerHTML=`<h2>${i+1}. ${x[1]}</h2><p><b>Function.</b> ${x[2]}</p><p class="notice"><b>Watch.</b> ${x[3]}</p>`;
+  document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===daily.part));
+  $("#dtour").textContent=daily.tour?"Stop guided tour":"Start guided tour";
+  $("#duse").textContent=daily.use?"Stop using air":"Use air";
+}
+function dailyPick(k){daily.part=k;dailyInfo();}
+function dailyBind(){
+  if(!$("#daily"))return;
+  const choose=k=>{daily.tour=false;dailyPick(k);draw();};
+  $("#svg2").addEventListener("pointerdown",e=>{const g=e.target.closest("[data-part]");if(g)choose(g.dataset.part);});
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>choose(b.dataset.d));
+  $("#dtour").onclick=()=>{daily.tour=!daily.tour;daily.wait=0;if(daily.tour){playing=true;daily.part=DPARTS[0][0];labels();}dailyInfo();draw();};
+  $("#duse").onclick=()=>{daily.use=!daily.use;if(daily.use){playing=true;labels();}dailyInfo();draw();};
+  $("#ddrain").onclick=()=>{daily.drain=1.8;daily.tour=false;playing=true;labels();dailyPick("drain");};
+  $("#dfull").onclick=()=>toggleFull($("#daily"));
+  dailyInfo();
+}
+
+/* ---------- concepts, formulas and terms ---------- */
+const sup=(a,b)=>`(${fr(a,b)})`;
+const Px_="P<sub>x</sub>",P1_="P<sub>1</sub>",P2_="P<sub>2</sub>",T1_="T<sub>1</sub>",T2_="T<sub>2</sub>",Tx_="T<sub>x</sub>",VD_="V<sub>D</sub>",V1_="V<sub>1</sub>′";
+const EXP="<sup>(n−1)/n</sup>";
+const WATER=["Intercooler cooling water",`m<sub>w</sub> = ${fr("Q","c<sub>w</sub>ΔT<sub>w</sub>")}`,"Water flow needed to carry away the intercooler heat."];
+const MEPG=["Mean effective pressure and net work",[
+ ["Net work per cycle",`W<sub>net</sub> = MEP × V<sub>D</sub>`,"Net work enclosed by one P-V diagram. Units: kPa·m³ = kJ (energy)."],
+ ["Indicated (compressor) power",`Ẇ = MEP × V̇<sub>D</sub>`,"Rate at which work is delivered to the air. Units: kPa·m³/s = kW (power). Also written IP = P<sub>mi</sub> × V<sub>D</sub>, where P<sub>mi</sub> is the indicated mean effective pressure and V<sub>D</sub> is taken per unit time."]]];
+const SYMS=[
+["Ẇ","Ẇ","indicated (compressor) power: rate of work delivered to the air (kW)"],
+["V̇_D","V̇<sub>D</sub>","piston displacement per unit time: swept volume per second (m³/s)"],
+["W_net","W<sub>net</sub>","net work per cycle, the area enclosed on the P-V diagram (kJ)"],
+["W_iso","W<sub>iso</sub>","isothermal compression work or power (kW)"],
+["W","W","compressor work or power (kW)"],
+["MEP","MEP","mean effective pressure: average net pressure over the stroke (kPa)"],
+["P_mi","P<sub>mi</sub>","indicated mean effective pressure (kPa)"],
+["P_1","P<sub>1</sub>","absolute pressure at suction (kPa)"],
+["P_2","P<sub>2</sub>","absolute discharge pressure (kPa)"],
+["P_x","P<sub>x</sub>","interstage pressure between two stages (kPa)"],
+["P_y","P<sub>y</sub>","second interstage pressure, used with three or more stages (kPa)"],
+["P_a","P<sub>a</sub>","atmospheric pressure (kPa)"],
+["P_s","P<sub>s</sub>","pressure in the cylinder at the end of suction (kPa)"],
+["T_1","T<sub>1</sub>","absolute temperature at suction (K)"],
+["T_2","T<sub>2</sub>","absolute temperature after compression (K)"],
+["T_x","T<sub>x</sub>","absolute temperature of the air leaving the first stage (K)"],
+["T_a","T<sub>a</sub>","atmospheric temperature (K)"],
+["T_s","T<sub>s</sub>","absolute temperature in the cylinder at the end of suction (K)"],
+["V_1′","V<sub>1</sub>′","capacity: volume of air drawn in, at suction conditions (m³/s)"],
+["V_1","V<sub>1</sub>","volume at state 1 (suction), or the inlet volume flow of a rotary or centrifugal machine"],
+["V_2","V<sub>2</sub>","volume at state 2, after compression"],
+["V_D","V<sub>D</sub>","piston displacement: volume swept by the piston(s) (m³ per cycle, or m³/s per unit time)"],
+["V_c","V<sub>c</sub>","clearance volume: space left at the end of the delivery stroke"],
+["V_a","V<sub>a</sub>","free air capacity: delivery restated at atmospheric conditions (m³/s)"],
+["V","V","piston speed (m/s)"],
+["n_c","n<sub>c</sub>","number of cylinders"],
+["n_p","n<sub>p</sub>","number of piston actions (1 single-acting, 2 double-acting)"],
+["n","n","exponent of the compression process (n = 1 isothermal, n = k isentropic)"],
+["k","k","ratio of specific heats (1.4 for air)"],
+["c_v","c<sub>v</sub>","specific heat at constant volume (kJ/kg·K)"],
+["c_p","c<sub>p</sub>","specific heat at constant pressure (1.0 kJ/kg·K for air)"],
+["c_n","c<sub>n</sub>","polytropic specific heat (kJ/kg·K)"],
+["c_w","c<sub>w</sub>","specific heat of water (4.187 kJ/kg·K)"],
+["c","c","clearance factor: clearance volume divided by displacement"],
+["ΔT_w","ΔT<sub>w</sub>","temperature rise of the cooling water (K)"],
+["m_w","m<sub>w</sub>","mass flow rate of cooling water (kg/s)"],
+["m","m","mass flow rate of air (kg/s)"],
+["R","R","gas constant of air (0.287 kJ/kg·K)"],
+["Q","Q","heat transferred, or heat rejected in the intercooler (kW)"],
+["D","D","cylinder bore, the inside diameter (m)"],
+["d","d","piston rod diameter (m)"],
+["L","L","stroke, the distance the piston travels (m)"],
+["N","N","rotational speed (revolutions per unit time)"],
+["s","s","number of stages"],
+["π","π","pi, 3.1416"],
+["ln","ln","natural logarithm"],
+["η_v,act","η<sub>v,act</sub>","actual volumetric efficiency, with intake pressure drop and heating"],
+["η_va","η<sub>va</sub>","volumetric efficiency based on free air"],
+["η_v","η<sub>v</sub>","volumetric efficiency: capacity divided by displacement"],
+["η_ad","η<sub>ad</sub>","adiabatic efficiency"],
+["η_iso","η<sub>iso</sub>","isothermal efficiency"],
+["η_m","η<sub>m</sub>","mechanical efficiency"],
+["e_c","e<sub>c</sub>","compressor efficiency"],
+["IP","IP","indicated power (kW)"],
+["BP","BP","brake power: power at the compressor shaft (kW)"],
+["FP","FP","friction power (kW)"],
+["compressor power","compressor power","power delivered to the air, equal to indicated power (kW)"],
+["compressor efficiency","compressor efficiency","e<sub>c</sub>, compressor power divided by brake power"],
+["brake power","brake power","power needed at the shaft to drive the compressor (kW)"],
+["indicated power","indicated power","power delivered to the air inside the cylinder (kW)"],
+["isentropic work","isentropic work","work with no heat transfer and no friction"],
+["actual fluid work","actual fluid work","work actually done on the fluid"]
+].sort((a,b)=>b[0].length-a[0].length);
+const plainOf=f=>f.replace(/<sub>(.*?)<\/sub>/g,"_$1").replace(/<sup>(.*?)<\/sup>/g,"^$1").replace(/<[^>]+>/g," ");
+function symsOf(f){const s=plainOf(f),out=[];let i=0;while(i<s.length){const e=SYMS.find(x=>s.startsWith(x[0],i));if(e){if(!out.includes(e))out.push(e);i+=e[0].length}else i++}return out}
+const whereHTML=list=>list.length?`<div class="where"><b>Where</b><dl>${list.map(e=>`<dt>${e[1]}</dt><dd>${e[2]}</dd>`).join("")}</dl></div>`:"";
+const byKeys=ks=>ks.map(k=>SYMS.find(x=>x[0]===k));
+const CONTENT={
+intro:{
+ points:["A compressor raises the pressure of a gas by decreasing its volume.","Isothermal compression keeps the gas temperature constant (n = 1).","Isentropic compression has no heat transfer and no friction. For air, n = k = 1.4 and the temperature rises.","For the same reduction in volume, isentropic compression ends at a higher pressure than isothermal compression."],
+ formulas:[["Gas relations",[["Pressure and volume",`${P1_}V<sub>1</sub><sup>n</sup> = ${P2_}V<sub>2</sub><sup>n</sup>`,"General relation for compressing a gas."],["Isothermal case",`${P1_}V<sub>1</sub> = ${P2_}V<sub>2</sub>`,"Temperature stays constant."],["Temperature relation",`${fr(T2_,T1_)} = ${sup(P2_,P1_)}${EXP} = ${sup("V<sub>1</sub>","V<sub>2</sub>")}<sup>n−1</sup>`,"Temperature rise during compression. For isentropic compression n = k = 1.4. For isothermal compression n = 1, so T<sub>2</sub> = T<sub>1</sub>. Absolute temperatures only (K)."]]]],
+ terms:[["Compressor","machine that increases the pressure of a gas by decreasing its volume"],["P","absolute pressure"],["V","volume"],["T","absolute temperature"],["n","exponent of the compression process"],["k","ratio of specific heats, 1.4 for air"]]},
+uses:{
+ info:p=>{const i=USES.findIndex(u=>u[0]===p.use);return [`${i+1}. ${USES[i][1]}`,USES[i][2]];},
+ points:["Compressed air stores energy that pipes and hoses can carry to where the work is done.",...USES.map(u=>u[1]+": "+u[2])],
+ terms:[["Pneumatic","operated by compressed air"],["Air receiver","tank that stores compressed air"]]},
+reciprocating:{
+ points:["A reciprocating compressor is a positive-displacement machine: a piston traps air and reduces its volume.","It is suited to high pressure and low capacity.","Intake: the piston moves away from the cylinder head and the suction valve opens.","Compression: both valves are closed while the piston returns and the pressure rises.","Delivery: the discharge valve opens once the pressure is high enough, and the compressed air leaves.","The valves open and close by pressure difference only.","The parts of a complete portable unit (motor, filter, tank, gauge, pressure switch) are described under What is a compressor?."],
+ formulas:[["Cylinder",[["Piston displacement",`${VD_} = ${fr("π","4")} D²LN × n<sub>c</sub> × n<sub>p</sub>`,"Volume swept by the pistons per unit time. One single-acting cylinder has n<sub>c</sub> = n<sub>p</sub> = 1. Double-acting with the rod neglected has n<sub>p</sub> = 2."],["Piston speed","V = 2LN","The piston travels two strokes in every revolution."]]]],
+ terms:[["D","bore, the inside diameter of the cylinder"],["L","stroke, the distance the piston travels"],["N","rotational speed"],["n<sub>c</sub>","number of cylinders"],["n<sub>p</sub>","number of piston actions"],["Single-acting","air is compressed on one face of the piston"],["Double-acting","air is compressed on both faces of the piston"],["Suction valve","opens on the intake stroke"],["Discharge valve","opens at the end of compression"]]},
+centrifugal:{
+ info:()=>["How it works","Spinning blades give the air high velocity. The casing then converts that velocity into pressure. Flow is continuous and smooth."],
+ points:["A centrifugal compressor is a dynamic machine: it raises pressure by first speeding up the air.","It is suited to low pressure and high capacity.","Air enters at the center of the impeller and leaves at its outer edge.","Delivery is continuous, without the pulses of a piston machine."],
+ terms:[["Impeller","rotating wheel with blades"],["Eye","central inlet of the impeller"],["Casing (volute)","passage that slows the air and raises its pressure"],["Capacity","volume of gas handled per unit time"]]},
+rotary:{
+ info:p=>p.type==="vane"?["Sliding vane compressor","An off-center rotor carries vanes that slide in and out against the casing. The pocket between two vanes grows at the inlet and shrinks toward the outlet."]:["Screw compressor","Two helical rotors mesh inside a casing. Air trapped between the threads is carried along and squeezed into a smaller space."],
+ points:["A rotary compressor is a positive-displacement machine that works with rotating parts only.","The comparison used here rates it moderate pressure and low capacity.","Pockets of air are trapped at the inlet and made smaller on the way to the outlet.","The flow is steadier than that of a reciprocating compressor."],
+ terms:[["Rotor","rotating element"],["Vane","sliding blade that seals against the casing"],["Screw","helical rotor that meshes with a second rotor"],["Pocket","space where air is trapped and compressed"]]},
+single:{
+ points:["1→2 Compression: both valves are closed and pressure rises.","2→3 Discharge: air leaves at the discharge pressure.","3→4 Re-expansion: air left in the clearance space expands.","4→1 Suction: fresh air enters at the suction pressure.","A larger clearance or a higher pressure ratio lowers the volumetric efficiency.","The area enclosed on the P-V diagram is the net work per cycle. It equals the mean effective pressure times the displacement volume: W<sub>net</sub> = MEP × V<sub>D</sub>.","Multiplying by the cycles per unit time gives the indicated (compressor) power. Only the pressure is averaged over the stroke, so the rate quantity is called indicated power, not 'mean effective power'.","Isothermal compression needs the least work.","Use n = k = 1.4 for isentropic compression of air and n = 1 for isothermal compression."],
+ formulas:[
+  ["Cylinder and capacity",[
+   ["Capacity at suction",`${V1_} = ${fr("mRT<sub>1</sub>",P1_)}`,"Volume flow at suction conditions."],
+   ["Volumetric efficiency",`η<sub>v</sub> = ${fr(V1_,VD_)}`],
+   ["Conventional volumetric efficiency",`η<sub>v</sub> = 1 + c − c${sup(P2_,P1_)}<sup>1/n</sup>`,"Includes the effect of clearance."],
+   ["Clearance",`c = ${fr("V<sub>c</sub>",VD_)}`]]],
+  MEPG,
+  ["Power and efficiency",[
+   ["Compressor power",`W = ${fr("nP<sub>1</sub>V<sub>1</sub>′","n − 1")}[${sup(P2_,P1_)}${EXP} − 1]`,"Polytropic or isentropic compression."],
+   ["Isothermal power",`W<sub>iso</sub> = ${P1_}${V1_} ln${sup(P2_,P1_)}`],
+   ["Compressor efficiency",`e<sub>c</sub> = ${fr("compressor power","brake power")}`,"Brake power is the power needed to drive the compressor. Also called mechanical efficiency, η<sub>m</sub> = indicated power ÷ brake power."],
+   ["Adiabatic efficiency",`η<sub>ad</sub> = ${fr("isentropic work","actual fluid work")}`],
+   ["Isothermal efficiency",`η<sub>iso</sub> = ${fr("W<sub>iso</sub>","W")}`,"W is the indicated work."],
+   ["Friction power","FP = BP − IP"]]],
+  ["Free air and heat transfer",[
+   ["Free air capacity",`V<sub>a</sub> = ${V1_}${sup(P1_,"P<sub>a</sub>")}${sup("T<sub>a</sub>",T1_)}`,"Delivery restated at atmospheric conditions."],
+   ["Efficiency based on free air",`η<sub>va</sub> = ${fr("V<sub>a</sub>",VD_)}`],
+   ["Actual volumetric efficiency",`η<sub>v,act</sub> = [1 + c − c${sup(P2_,"P<sub>s</sub>")}<sup>1/n</sup>]${sup("P<sub>s</sub>","P<sub>a</sub>")}${sup("T<sub>a</sub>","T<sub>s</sub>")}`,"Allows for intake pressure drop and heating."],
+   ["Polytropic specific heat",`c<sub>n</sub> = c<sub>v</sub>${sup("k − n","1 − n")}`],
+   ["Heat during compression",`Q = mc<sub>n</sub>(${T2_} − ${T1_})`,"A negative value means heat leaves the air."]]]],
+ tkeys:["W_net","W\u0307","MEP","V_D","V\u0307_D"],
+ table:()=>`<h2>Net work per cycle and indicated power</h2><div class="scroll"><table><tr><th>Feature</th><th>Net work per cycle (W<sub>net</sub>)</th><th>Indicated / compressor power (W\u0307)</th></tr><tr><td>Formula</td><td>W<sub>net</sub> = MEP · V<sub>D</sub></td><td>W\u0307 = MEP · V\u0307<sub>D</sub></td></tr><tr><td>Volume term</td><td>V<sub>D</sub>: swept volume in a single cycle</td><td>V\u0307<sub>D</sub>: swept volume per unit time</td></tr><tr><td>Unit analysis</td><td>kPa · m³ = kJ (energy)</td><td>kPa · m³/s = kW (power)</td></tr><tr><td>Physical meaning</td><td>Net work enclosed on one P-V diagram</td><td>Rate at which work is delivered or consumed</td></tr></table></div>`,
+ terms:[["P<sub>1</sub>, P<sub>2</sub>","suction and discharge pressure, absolute"],["T<sub>1</sub>, T<sub>2</sub>","suction and discharge temperature, absolute"],["m","mass flow rate of air"],["R","gas constant of air, 0.287 kJ/kg·K"],["D, L, N","bore, stroke and rotational speed"],["n<sub>c</sub>","number of cylinders"],["n<sub>p</sub>","piston actions: 1 single-acting, 2 double-acting with the rod neglected"],["V<sub>c</sub>","clearance volume"],["V<sub>D</sub>","piston displacement"],["V<sub>1</sub>′","capacity at suction conditions"],["n, k","polytropic exponent and ratio of specific heats"],["MEP","mean effective pressure, the average net pressure over the stroke"],["W<sub>net</sub>","net work per cycle, the area of the P-V diagram"],["W\u0307, V\u0307<sub>D</sub>","indicated (compressor) power and displacement per unit time"],["P<sub>mi</sub>","indicated mean effective pressure"],["IP, BP","indicated power and brake power"],["P<sub>a</sub>, T<sub>a</sub>","atmospheric pressure and temperature"],["P<sub>s</sub>, T<sub>s</sub>","pressure and temperature in the cylinder at the end of suction"],["c<sub>v</sub>","specific heat of air at constant volume"]]},
+double:{
+ points:["Air is compressed on both faces of the piston, so every stroke delivers.","While one face takes in air, the other compresses and discharges it.","The piston rod takes up space on one face, so that side displaces less."],
+ formulas:[["Piston displacement",[["Piston rod considered",`${VD_} = ${fr("π","4")}D²LN + ${fr("π","4")}(D² − d²)LN`,"The rod takes up space on one face. With the rod neglected, use the reciprocating formula with n<sub>p</sub> = 2."]]]],
+ terms:[["D","bore"],["d","piston rod diameter"],["L","stroke"],["N","rotational speed"]]},
+two:{
+ points:["Air is compressed to an interstage pressure, cooled in an intercooler, then compressed again.","Ideal condition 1: no pressure drop in the intercooler.","Ideal condition 2: perfect intercooling, back to the first suction temperature.","Ideal condition 3: work in the first stage equals work in the second stage.","Total work is smallest at the ideal interstage pressure, and intercooling saves work compared with a single stage."],
+ formulas:[["Pressures and work",[["Ideal interstage pressure",`${Px_} = √(${P1_}${P2_})`],["Equal pressure ratios",`${fr(Px_,P1_)} = ${fr(P2_,Px_)}`],["Compressor work",`W = ${fr("2nP<sub>1</sub>V<sub>1</sub>′","n − 1")}[${sup(Px_,P1_)}${EXP} − 1]`]]],
+  ["Intercooler",[["Heat rejected",`Q = mc<sub>p</sub>(${Tx_} − ${T1_})`,"m comes from the capacity relation (single-stage page). T<sub>x</sub> comes from the temperature relation (What is a compressor?)."],WATER]]],
+ terms:[["P<sub>x</sub>","interstage pressure"],["T<sub>x</sub>","temperature leaving the first stage"],["Intercooler","heat exchanger between stages"],["Q","heat rejected in the intercooler"],["c<sub>p</sub>","specific heat of air, 1.0 kJ/kg·K"],["c<sub>w</sub>, ΔT<sub>w</sub>","specific heat of water and its temperature rise"]]},
+multi:{
+ points:["Each added stage has an intercooler before it.","For ideal conditions, all stages have equal pressure ratios and do equal work.","More stages bring the compression closer to the isothermal curve.","Each added stage saves less than the one before."],
+ formulas:[["Pressure ratios",[["Equal ratios, three stages",`${fr(Px_,P1_)} = ${fr("P<sub>y</sub>",Px_)} = ${fr(P2_,"P<sub>y</sub>")}`,"The first interstage pressure and the work for s stages are in the summary table."]]],
+  ["Intercoolers",[["Total heat rejected",`Q = (s − 1)mc<sub>p</sub>(${Tx_} − ${T1_})`,"Three stages give 2mcₚ(Tₓ − T₁). Cooling water uses m<sub>w</sub> = Q ÷ (c<sub>w</sub>ΔT<sub>w</sub>), given on the two-stage page."]]]],
+ table:p=>{const s=+p.s,row=(n,px,w,on)=>`<tr class="${on?"on":""}"><td>${n}</td><td>${px}</td><td>${w}</td></tr>`,wf=n=>`${n}nP<sub>1</sub>V<sub>1</sub>′/(n−1) [(P<sub>x</sub>/P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]`;
+  return `<h2>Summary for three or more stages</h2><div class="scroll"><table><tr><th>No. of stages</th><th>Interstage pressure after first stage</th><th>Compressor work (power)</th></tr>${row(3,"P<sub>x</sub> = (P<sub>1</sub>²P<sub>2</sub>)<sup>1/3</sup>",wf(3),s===3)}${row(4,"P<sub>x</sub> = (P<sub>1</sub>³P<sub>2</sub>)<sup>1/4</sup>",wf(4),s===4)}${row("s","P<sub>x</sub> = (P<sub>1</sub><sup>s−1</sup>P<sub>2</sub>)<sup>1/s</sup>",wf("s"),s===1||s>4)}</table></div>`;},
+ tkeys:["s","P_x","P_1","P_2","n","V_1′"],
+ terms:[["s","number of stages"],["P<sub>x</sub>, P<sub>y</sub>","interstage pressures"],["Q","total heat rejected in the intercoolers"]]},
+cr:{
+ info:p=>p.m==="cent"?["Centrifugal","A spinning impeller delivers air continuously, so the ideal diagram has no clearance volume."]:["Rotary","Rotating parts deliver air continuously, so the ideal diagram has no clearance volume."],
+ points:["The ideal P-V diagram has no clearance volume.","The inlet flow V₁ takes the place of the capacity used for piston machines.","Isothermal compression needs less work than isentropic compression.","Power is found with the single-stage formulas (compressor power, isothermal power, brake power), using the inlet flow V<sub>1</sub> in place of V<sub>1</sub>′."],
+ terms:[["V<sub>1</sub>","volume flow at the inlet"],["P<sub>1</sub>, P<sub>2</sub>","inlet and discharge pressure, absolute"],["n","exponent of compression"]]}
+};
+const HOW={"intro|Pressure and volume": ["Use absolute pressures. Solve for the unknown pressure or volume at the second state.", "Any compression or expansion that follows P V^n = constant."], "intro|Isothermal case": ["Set n = 1 in the polytropic relation. Pressure times volume stays constant.", "Compression with perfect cooling, where the temperature does not change."], "intro|Temperature relation": ["Use absolute temperatures in kelvin. Find T2 from the pressure ratio or the volume ratio.", "Finding the discharge temperature of a compressed gas."], "reciprocating|Piston displacement": ["Enter bore D, stroke L and speed N. Multiply by the number of cylinders and the acting factor.", "Sizing the swept volume of a reciprocating compressor."], "reciprocating|Piston speed": ["Multiply twice the stroke by the speed.", "Checking that the piston speed is within the safe limit."], "single|Capacity at suction": ["Use the ideal gas law with the mass flow, R and the suction state.", "Finding the volume of gas taken in at suction conditions."], "single|Volumetric efficiency": ["Divide the suction capacity by the piston displacement.", "When the capacity and the displacement are both known."], "single|Conventional volumetric efficiency": ["Enter clearance c, the pressure ratio and the exponent n.", "When only the clearance and pressures are known."], "single|Clearance": ["Divide the clearance volume by the piston displacement.", "Finding c when the clearance volume is given."], "single|Net work per cycle": ["Multiply the mean effective pressure by the piston displacement.", "Work of one cycle from the indicator diagram."], "single|Indicated (compressor) power": ["Multiply the mean effective pressure by the displacement rate.", "Power from the mean effective pressure and the flow."], "single|Compressor power": ["Enter n, P1 and the suction capacity. Use absolute pressure and a consistent unit.", "Work of the polytropic compression of the gas."], "single|Isothermal power": ["Multiply P1 and V1′ by the natural log of the pressure ratio.", "The ideal minimum power, used as the reference for efficiency."], "single|Compressor efficiency": ["Divide the compressor power by the brake power.", "Comparing the power in the gas with the shaft power."], "single|Adiabatic efficiency": ["Divide the isentropic work by the actual work.", "Comparing a real compressor with an isentropic one."], "single|Isothermal efficiency": ["Divide the isothermal power by the actual power.", "Comparing a cooled compressor with the isothermal ideal."], "single|Friction power": ["Subtract the indicated power from the brake power.", "Finding the power lost to friction."], "single|Free air capacity": ["Correct the suction volume to atmospheric pressure and temperature.", "Stating the capacity as free air, as sold and rated."], "single|Efficiency based on free air": ["Divide the free air capacity by the piston displacement.", "Overall volumetric efficiency when free air is given."], "single|Actual volumetric efficiency": ["Apply the clearance formula, then correct for suction and atmospheric conditions.", "When the suction state differs from the atmosphere."], "single|Polytropic specific heat": ["Enter cv, k and n.", "Heat flow in a polytropic process."], "single|Heat during compression": ["Multiply mass, cn and the temperature rise.", "Heat removed by the cylinder jacket during compression."], "double|Piston rod considered": ["Add the head-end term and the crank-end term with the rod area removed.", "Double-acting cylinder when the rod size matters."], "two|Ideal interstage pressure": ["Take the square root of the product of the inlet and final pressures.", "Choosing the intercooler pressure for minimum work."], "two|Equal pressure ratios": ["Equate the ratio of each stage.", "Each stage then does the same work."], "two|Compressor work": ["Use twice the single-stage form with the intercooler pressure Px.", "Work of a two-stage compressor with perfect intercooling."], "two|Heat rejected": ["Enter the mass flow, cp and the temperature drop in the intercooler.", "Sizing the intercooler heat load."], "two|Intercooler cooling water": ["Divide the heat rejected by cw times the water temperature rise.", "Finding the cooling water flow."], "multi|Equal ratios, three stages": ["Equate the ratios across the three stages.", "Splitting the pressure rise among three stages."], "multi|Total heat rejected": ["Multiply (stages − 1) by m cp and the temperature drop.", "Total heat load of all intercoolers."]};
+const SUMTITLE={intro:"Gas relations",reciprocating:"Reciprocating compressor",single:"Single-stage compressor",double:"Double-acting compressor",two:"Two-stage with intercooler",multi:"Multistage"};
+CONTENT.summary={
+ points:["Start from the gas relation to get pressures, volumes and temperatures. Always use absolute values.","Find the piston displacement from the dimensions and speed.","Find the capacity and the volumetric efficiency, then correct to free air.","Compressor power depends on n, P1, V1' and the pressure ratio. Compare it with the isothermal power for efficiency.","With more than one stage, use equal pressure ratios and add the intercooler heat."],
+ table:()=>{let rows="";
+  Object.keys(SUMTITLE).forEach(id=>{rows+=`<tr class="grp"><td colspan="4"><b>${SUMTITLE[id]}</b></td></tr>`;
+   CONTENT[id].formulas.forEach(([g,list])=>list.forEach(([n,f,note,ov])=>{const h=HOW[id+"|"+n]||["",""];
+    rows+=`<tr><td><b>${n}</b><div class="formula"><span>${f}</span></div></td><td>${symsOf(f,ov).map(e=>`<div><b>${e[1]}</b> ${e[2].split(":")[0].split(". ")[0]}</div>`).join("")}</td><td>${h[0]}</td><td>${h[1]}</td></tr>`;}));});
+  return `<h2>Formula summary</h2><div class="scroll"><table class="sum"><tr><th>Formula</th><th>Components</th><th>How to use</th><th>When to use</th></tr>${rows}</table></div>`;},
+ terms:[["V1'","capacity at suction"],["VD","piston displacement"],["MEP","mean effective pressure"],["c","clearance"],["Px","intercooler pressure"],["Va","free air capacity"]]};
+CONTENT.practice={
+ page:()=>practicePage(),
+ points:[],
+ terms:[["1 kg/cm²","98.09 kPa"],["1 atm","101.325 kPa = 14.7 psi"],["1 hp","0.746 kW"],["1 ft³/min","0.0283 m³/min"],["R air","0.287 kJ/kg·K"],["k air","1.4"],["T","t°C + 273 K"],["P absolute","P gauge + P atmospheric"]]};
+
+
+/* ---------- applications, ratings and typical speed (shown on each type page) ---------- */
+const APPS=[
+ {id:"reciprocating",name:"Reciprocating",p:"High",c:"Low",rpm:"200–1,800 rpm",mid:"about 1,000 rpm",avg:"≈ 1,000 rpm",spin:3.2,
+  detail:"Slow-speed industrial units run at about 200–600 rpm and high-speed units at about 900–1,800 rpm.",
+  uses:["Auto repair shops and tire inflation","Home and small workshops","Small industries with on-and-off air demand","Refinery, chemical and gas plants (large units)"],
+  src:[["Reciprocating speeds","https://whatispiping.com/reciprocating-compressors/"],["Piston and rotary uses","https://s3.amazonaws.com/onetouchsites.com/wp-content/uploads/sites/141/2016/05/19175414/Piston-vs-Rotary-Vane-or-Rotary-Screw-Compressors.pdf"]]},
+ {id:"rotary",name:"Rotary",p:"Moderate",c:"Low",rpm:"Vane: about 1,750 rpm<br>Screw: 2,500–9,000 rpm",mid:"vane about 1,750 rpm; screw about 5,750 rpm",avg:"Vane: ≈ 1,750 rpm<br>Screw: ≈ 5,750 rpm",spin:1.4,
+  detail:"A vane compressor commonly turns at its motor speed. Screw rotors are usually driven faster through gears or belts.",
+  uses:["Continuous factory air supply","Pneumatic tools and production lines","Abrasive (sand) blasting","Round-the-clock duty (screw type)"],
+  src:[["Vane and screw speeds","https://s3.amazonaws.com/onetouchsites.com/wp-content/uploads/sites/141/2016/05/19144602/A-COMPARISON-OF-ROTARY-VANE-AND-ROTARY-SCREW-AIR-COMPRESSORS.pdf"],["Piston and rotary uses","https://s3.amazonaws.com/onetouchsites.com/wp-content/uploads/sites/141/2016/05/19175414/Piston-vs-Rotary-Vane-or-Rotary-Screw-Compressors.pdf"]]},
+ {id:"centrifugal",name:"Centrifugal",p:"Low",c:"High",rpm:"20,000–30,000 rpm",mid:"about 25,000 rpm",avg:"≈ 25,000 rpm",spin:.45,
+  detail:"Most commercial units fall in this range, and some designs reach 50,000–100,000 rpm.",
+  uses:["Large processing plants","Petroleum refining and chemical plants","Gas transmission pipelines","Plant air and diesel engine starting air"],
+  src:[["Centrifugal speeds and uses","https://www.sciencedirect.com/topics/engineering/centrifugal-compressor"]]}
+];
+const rate=v=>`<span class="rate ${v.toLowerCase()}">${v}</span>`;
+function rotorSVG(sec){let b="";for(let i=0;i<6;i++){const a=i*PI/3;b+=`<line x1="40" y1="40" x2="${40+27*Math.cos(a)}" y2="${40+27*Math.sin(a)}"/>`;}
+  return `<svg class="rotor" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><g style="animation-duration:${sec}s">${b}<circle cx="62" cy="40" r="5"/></g><circle class="hub" cx="40" cy="40" r="8"/></svg>`;}
+function appsHTML(t){
+  const a=APPS.find(x=>x.id===t.id);if(!a)return "";
+  return `<section class="apps" id="apps" aria-label="Applications and speed">
+   <div class="two">
+    <div class="panel"><h2>Rating and typical speed</h2><div class="spd">${rotorSVG(a.spin)}<div><div class="rpm">${a.rpm}</div><p class="muted">Representative average: ${a.mid}</p></div></div>
+      <p class="chips">Pressure ${rate(a.p)} Capacity ${rate(a.c)}</p><p>${a.detail}</p></div>
+    <div class="panel"><h2>Common usage</h2><ul class="uses">${a.uses.map(u=>`<li>${u}</li>`).join("")}</ul></div>
+   </div>
+   <div class="panel"><h2>Applications of air compressors</h2><div class="scroll"><table class="cmp">
+     <tr><th>Compressor</th><th>Pressure</th><th>Capacity</th><th>Typical RPM range</th><th>Average RPM</th><th>Main usage</th></tr>
+     ${APPS.map(x=>`<tr class="${x.id===t.id?"on":""}"><td><a href="#${x.id}">${x.name}</a></td><td>${rate(x.p)}</td><td>${rate(x.c)}</td><td>${x.rpm}</td><td>${x.avg}</td><td>${x.uses.slice(0,2).join("; ")}</td></tr>`).join("")}
+   </table></div>
+   <p class="muted note">Ratings are the classroom comparison. RPM ranges are typical published values; each average is a representative figure (the middle of the range, or the common vane speed), not a value fixed by a standard. Speeds vary with size and maker, and the rotor animation is not to scale. References: ${a.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(", ")}.</p></div>
+  </section>`;
+}
+const PROBLEMS=[{"n": 1, "src": "Air compressor 1", "title": "Capacity of an air compressor", "text": "An air compressor takes in air at 100 kPa and discharges it at 600 kPa. If the volume flow at discharge is 1.2 m³/s, determine the capacity of the compressor (the volume flow at suction). Use n = 1.4.", "choices": ["4.32 m³/s", "3.33 m³/s", "6.85 m³/s", "7.42 m³/s"], "key": "A", "steps": [{"l": "Polytropic relation", "eq": [["P<sub>1</sub>V<sub>1</sub><sup>n</sup>", "P<sub>2</sub>V<sub>2</sub><sup>n</sup>"]]}, {"l": "Suction volume", "eq": [["V<sub>1</sub>", "V<sub>2</sub> (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup>", "1.2 × (600 ÷ 100)<sup>1/1.4</sup>", "4.315 m³/s"]]}], "ans": "V<sub>1</sub> ≈ 4.32 m³/s", "note": null, "ill": null, "ip": {}, "chg": []}, {"n": 2, "src": "Air compressor 2", "title": "Compressor power from the pressure ratio", "text": "The discharge pressure of an air compressor is 5 times the suction pressure. The volume flow at suction is 0.1 m³/s and the suction pressure is 98 kPa. What is the compressor power? Use n = 1.35.", "choices": ["21.67 kW", "19.57 kW", "25.87 kW", "10.45 kW"], "key": "B", "steps": [{"l": "Polytropic work", "eq": [["W", "n ÷ (n − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]"]]}, {"l": "", "eq": [["W", "1.35 ÷ 0.35 × 98 × 0.1 × [5<sup>0.35/1.35</sup> − 1]", "19.57 kW"]]}], "ans": "W ≈ 19.57 kW", "note": null, "ill": "pv", "ip": {}, "chg": []}, {"n": 3, "src": "Air compressor 3", "title": "Compressor work from motor power", "text": "A 10 hp motor drives an air compressor. The compressor efficiency is 75%. Determine the compressor work.", "choices": ["5.0 kW", "6.5 kW", "7.6 kW", "5.6 kW"], "key": "D", "steps": [{"l": "Brake power", "eq": [["10 × 0.746", "7.46 kW"]]}, {"l": "Compressor efficiency", "eq": [["η<sub>c</sub>", "<span class=\"fr\"><span>W</span><span>brake power</span></span>"], ["W", "0.75 × 7.46", "5.59 kW"]]}], "ans": "W ≈ 5.59 kW", "note": null, "ill": "chain", "ip": {}, "chg": []}, {"n": 4, "src": "Air compressor 4", "title": "Air volume at suction", "text": "The initial condition of air in a single-acting air compressor is 98 kPa and 27°C, and the air is discharged at 400 kPa. The bore and stroke are 355 mm and 381 mm, the clearance is 5% and the speed is 300 rpm. Find the volume of air at suction in m³/h. Use n = 1.4.", "choices": ["600 m³/h", "610 m³/h", "620 m³/h", "630 m³/h"], "key": "C", "steps": [{"l": "Volumetric efficiency", "eq": [["η<sub>v</sub>", "1 + c − c (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup>", "1 + 0.05 − 0.05 × (400 ÷ 98)<sup>1/1.4</sup>", "0.913"]]}, {"l": "Displacement", "eq": [["V<sub>D</sub>", "π/4 D² L N", "π/4 × 0.355² × 0.381 × (300 ÷ 60)", "0.1886 m³/s"]]}, {"l": "Suction volume", "eq": [["V<sub>1</sub>", "η<sub>v</sub> V<sub>D</sub>", "0.913 × 0.1886", "0.17224 m³/s"]]}, {"l": "In m³/h", "eq": [["V<sub>1</sub>", "0.17224 × 3600", "620.1 m³/h"]]}], "ans": "V<sub>1</sub> ≈ 620 m³/h", "note": null, "ill": "cyl", "ip": {"a": "355 mm bore", "b": "381 mm stroke", "c": "300 rpm"}, "chg": []}, {"n": 5, "src": "Air compressor 5", "title": "Power saved by two-stage compression", "text": "An air compressor has a suction volume of 0.25 m³/s at 97 kPa and discharges at 650 kPa. How much power is saved if the compression is done in two stages? Use n = 1.4 and perfect intercooling.", "choices": ["8.28 kW", "6.54 kW", "3.86 kW", "10.0 kW"], "key": "A", "steps": [{"l": "Single stage", "eq": [["W", "n ÷ (n − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]", "3.5 × 97 × 0.25 × [(650 ÷ 97)<sup>0.2857</sup> − 1]", "61.28 kW"]]}, {"l": "Intercooler pressure", "eq": [["P<sub>x</sub>", "√(P<sub>1</sub>P<sub>2</sub>)", "√(97 × 650)", "251.10 kPa"]]}, {"l": "Two stages", "eq": [["W", "2 × 3.5 × 97 × 0.25 × [(251.10 ÷ 97)<sup>0.2857</sup> − 1]", "53.01 kW"]]}, {"l": "", "eq": [["Power saved", "61.28 − 53.01", "8.28 kW"]]}], "ans": "Saved ≈ 8.28 kW", "note": null, "ill": "two", "ip": {"a": "97 kPa", "b": "Px", "c": "650 kPa"}, "chg": []}, {"n": 6, "src": "Air compressor 6", "title": "Free air capacity", "text": "The suction condition of an air compressor is 98 kPa, 27°C and 0.2 m³/s. If the surrounding air is at 100 kPa and 20°C, determine the free air capacity in m³/s.", "choices": ["0.15 m³/s", "0.19 m³/s", "0.25 m³/s", "0.23 m³/s"], "key": "B", "steps": [{"l": "Same mass of air at suction and at free air conditions", "eq": [["P<sub>F</sub>V<sub>F</sub> ÷ T<sub>F</sub>", "<span class=\"fr\"><span>P<sub>1</sub>V<sub>1</sub></span><span>T<sub>1</sub></span></span>"]]}, {"l": "", "eq": [["V<sub>F</sub>", "<span class=\"fr\"><span>P<sub>1</sub>V<sub>1</sub>T<sub>F</sub></span><span>(T<sub>1</sub>P<sub>F</sub>)</span></span>", "<span class=\"fr\"><span>98 × 0.2 × (20 + 273)</span><span>(27 + 273) × 100</span></span>", "0.1914 m³/s"]]}], "ans": "V<sub>F</sub> ≈ 0.191 m³/s", "note": null, "ill": "tank", "ip": {"a": "free air 100 kPa, 20°C", "b": "suction 98 kPa, 27°C", "c": "0.2 m³/s"}, "chg": []}, {"n": 7, "src": "Air compressor 7", "title": "Operating speed from displacement", "text": "A 355 mm × 381 mm single-acting air compressor has a piston displacement of 0.1885 m³/s. Determine the operating speed of the compressor.", "choices": ["250 rpm", "300 rpm", "350 rpm", "600 rpm"], "key": "B", "steps": [{"l": "", "eq": [["V<sub>D</sub>", "π/4 D² L N"], ["N", "<span class=\"fr\"><span>V<sub>D</sub></span><span>π/4 D² L</span></span>"]]}, {"l": "", "eq": [["N", "<span class=\"fr\"><span>0.1885</span><span>π/4 × 0.355² × 0.381</span></span>", "4.999 rev/s", "<b>300 rpm</b>"]]}], "ans": "N ≈ 300 rpm", "note": null, "ill": "cyl", "ip": {"a": "355 mm bore", "b": "381 mm stroke", "c": "N = ?"}, "chg": []}, {"n": 8, "src": "Air compressor 8", "title": "Percent clearance", "text": "Determine the percent clearance of an air compressor that has a volumetric efficiency of 87% and a discharge pressure three times the suction pressure. Use n = 1.4.", "choices": ["5%", "7%", "15%", "11%"], "key": "D", "steps": [{"l": "", "eq": [["η<sub>v</sub>", "1 + c − c (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup>"]]}, {"l": "", "eq": [["0.87", "1 + c − c × 3<sup>1/1.4</sup>"], ["c", "<span class=\"fr\"><span>1 − 0.87</span><span>(3<sup>1/1.4</sup> − 1)</span></span>", "0.1091"]]}, {"l": "", "eq": [["Clearance", "<b>10.91%</b>"]]}], "ans": "c ≈ 10.9%", "note": null, "ill": null, "ip": {}, "chg": []}, {"n": 9, "src": "Air compressor 9", "title": "Mean effective pressure from power", "text": "The compressor work of an air compressor is 100 kW. If the piston displacement is 15 m³/min, determine the mean effective pressure.", "choices": ["200 kPa", "300 kPa", "400 kPa", "600 kPa"], "key": "C", "steps": [{"l": "", "eq": [["W", "P<sub>m</sub> × V<sub>D</sub>"], ["P<sub>m</sub>", "<span class=\"fr\"><span>W</span><span>V<sub>D</sub></span></span>"]]}, {"l": "", "eq": [["P<sub>m</sub>", "<span class=\"fr\"><span>100</span><span>15 ÷ 60</span></span>", "<b>400 kPa</b>"]]}], "ans": "P<sub>m</sub> = 400 kPa", "note": null, "ill": "pv", "ip": {}, "chg": []}, {"n": 10, "src": "Air compressor 10", "title": "Displacement of a double-acting compressor", "text": "A double-acting air compressor of 16 in × 7 in (bore × stroke) runs at 600 rpm. What is its piston displacement?", "choices": ["688 ft³/min", "755 ft³/min", "488 ft³/min", "977 ft³/min"], "key": "D", "steps": [{"l": "Double acting", "eq": [["V<sub>D</sub>", "2 × π/4 D² L N"]]}, {"l": "", "eq": [["V<sub>D</sub>", "2 × π/4 × (16 ÷ 12)² × (7 ÷ 12) × 600", "<b>977.4 ft³/min</b>"]]}], "ans": "V<sub>D</sub> ≈ 977 ft³/min", "note": null, "ill": "cyl", "ip": {"a": "16 in bore", "b": "7 in stroke", "c": "600 rpm"}, "chg": []}, {"n": 11, "src": "Air compressor 11", "title": "Intercooler pressure in kPa gage", "text": "A two-stage air compressor has a suction pressure of 14 psia (absolute) and a discharge pressure of 130 psig. What is the intercooler pressure in kPa gage?", "choices": ["209 kPag", "600 kPag", "477 kPag", "300 kPag"], "key": "A", "steps": [{"l": "Absolute discharge pressure", "eq": [["P<sub>2</sub>", "130 + 14.7", "144.7 psia"]]}, {"l": "", "eq": [["P<sub>x</sub>", "√(P<sub>1</sub>P<sub>2</sub>)", "√(14 × 144.7)", "45.01 psia"]]}, {"l": "In kPa", "eq": [["45.01 × 101.325 ÷ 14.7", "310.24 kPa absolute"]]}, {"l": "Gage", "eq": [["310.24 − 101.325", "<b>208.9 kPag</b>"]]}], "ans": "P<sub>x</sub> ≈ 209 kPag", "note": null, "ill": "two", "ip": {"a": "14 psia", "b": "Px = ?", "c": "130 psig"}, "chg": []}, {"n": 12, "src": "Air compressor 12", "title": "Discharge pressure from the intercooler pressure", "text": "A two-stage air compressor has an intercooler pressure of 3 kg/cm². What is the discharge pressure if the suction pressure is 1 kg/cm²?", "choices": ["3 kg/cm²", "9 kg/cm²", "12 kg/cm²", "15 kg/cm²"], "key": "B", "steps": [{"l": "Equal pressure ratio in each stage", "eq": [["P<sub>x</sub>²", "P<sub>1</sub>P<sub>2</sub>"]]}, {"l": "", "eq": [["P<sub>2</sub>", "<span class=\"fr\"><span>P<sub>x</sub>²</span><span>P<sub>1</sub></span></span>", "<span class=\"fr\"><span>3²</span><span>1</span></span>", "<b>9 kg/cm²</b>"]]}], "ans": "P<sub>2</sub> = 9 kg/cm²", "note": null, "ill": "two", "ip": {"a": "1 kg/cm²", "b": "3 kg/cm²", "c": "P2 = ?"}, "chg": []}, {"n": 13, "src": "Air compressor 13", "title": "Cylinder diameter from piston speed", "text": "The piston speed of an air compressor is 140 m/min and its displacement is 0.2 m³/s. Determine the diameter of the cylinder.", "choices": ["500 mm", "358 mm", "467 mm", "246 mm"], "key": "C", "steps": [{"l": "", "eq": [["Piston speed", "2LN"], ["LN", "<span class=\"fr\"><span>140</span><span>2</span></span>", "70 m/min"]]}, {"l": "", "eq": [["V<sub>D</sub>", "π/4 D² L N"], ["D", "√(V<sub>D</sub> ÷ (π/4 × LN))"]]}, {"l": "", "eq": [["D", "√(0.2 ÷ (π/4 × 70/60))", "0.4672 m", "<b>467.2 mm</b>"]]}], "ans": "D ≈ 467 mm", "note": null, "ill": "cyl", "ip": {"a": "D = ?", "b": "piston speed 140 m/min", "c": "0.2 m³/s"}, "chg": []}, {"n": 14, "src": "Air compressor 14", "title": "Mass flow at standard density", "text": "The piston displacement of an air compressor is 5000 cm³ per cycle at 900 rpm, and its volumetric efficiency is 75%. Determine the mass flow of air at standard density (1.2 kg/m³).", "choices": ["365.3 kg/h", "243 kg/h", "386.4 kg/h", "465.2 kg/h"], "key": "B", "steps": [{"l": "Suction volume", "eq": [["V<sub>1</sub>", "η<sub>v</sub> V<sub>D</sub>", "0.75 × 5000 × 900", "3,375,000 cm³/min", "3.375 m³/min"]]}, {"l": "Mass flow", "eq": [["m", "ρV<sub>1</sub>", "1.2 × 3.375", "4.05 kg/min"]]}, {"l": "In kg/h", "eq": [["4.05 × 60", "<b>243.0 kg/h</b>"]]}], "ans": "m ≈ 243 kg/h", "note": null, "ill": null, "ip": {}, "chg": []}, {"n": 15, "src": "Air compressor 15", "title": "Polytropic exponent from the intercooler temperature", "text": "A two-stage compressor takes in air at 100 kPa and 22°C and discharges at 690 kPa. If the air entering the intercooler is at 105°C, determine the polytropic exponent n.", "choices": ["1.400", "1.358", "1.345", "1.288"], "key": "C", "steps": [{"l": "Intercooler pressure", "eq": [["P<sub>x</sub>", "√(100 × 690)", "262.68 kPa"]]}, {"l": "First-stage temperature relation", "eq": [["T<sub>x</sub> ÷ T<sub>1</sub>", "(P<sub>x</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup>"]]}, {"l": "", "eq": [["(105 + 273) ÷ (22 + 273)", "(262.68 ÷ 100)<sup>(n−1)/n</sup>"], ["1.2814", "2.6268<sup>(n−1)/n</sup>"]]}, {"l": "", "eq": [["(n − 1) ÷ n", "<span class=\"fr\"><span>ln 1.2814</span><span>ln 2.6268</span></span>", "0.2567"]]}, {"l": "", "eq": [["n", "<span class=\"fr\"><span>1</span><span>1 − 0.2567</span></span>", "<b>1.345</b>"]]}], "ans": "n ≈ 1.345", "note": null, "ill": "two", "ip": {"a": "100 kPa, 22°C", "b": "105°C in", "c": "690 kPa"}, "chg": []}, {"n": 16, "src": "Air compressor 16", "title": "Stroke length of a double-acting compressor", "text": "The piston displacement of a double-acting compressor running at 300 rpm is 0.4 m³/s. If the bore and stroke are equal, determine the length of the stroke.", "choices": ["350 mm", "380 mm", "371 mm", "400 mm"], "key": "C", "steps": [{"l": "Double acting with L = D", "eq": [["V<sub>D</sub>", "2 × π/4 D² L N", "2 × π/4 D³ N"]]}, {"l": "", "eq": [["D", "(V<sub>D</sub> ÷ (2 × π/4 × N))<sup>1/3</sup>", "(0.4 ÷ (2 × π/4 × 300/60))<sup>1/3</sup>", "0.37067 m"]]}, {"l": "", "eq": [["L", "D", "<b>370.7 mm</b>"]]}], "ans": "L ≈ 371 mm", "note": null, "ill": "cyl", "ip": {"a": "D = L", "b": "double acting", "c": "300 rpm"}, "chg": []}, {"n": 17, "src": "Air compressor 17", "title": "Heat loss in a compressor", "text": "An air compressor takes in 0.5 m³/s of air at 97 kPa and discharges it at 500 kPa. If the power input to the compressor is 120 kW, determine the heat loss in the compressor. Use n = 1.4.", "choices": ["26.85 kW", "18.55 kW", "30.45 kW", "22.36 kW"], "key": "B", "steps": [{"l": "Ideal (isentropic) work", "eq": [["W", "n ÷ (n − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]", "3.5 × 97 × 0.5 × [(500 ÷ 97)<sup>0.2857</sup> − 1]", "101.45 kW"]]}, {"l": "", "eq": [["Heat loss", "input − work", "120 − 101.45", "<b>18.55 kW</b>"]]}], "ans": "Heat loss ≈ 18.55 kW", "note": null, "ill": "chain", "ip": {}, "chg": []}, {"n": 18, "src": "Air compressor 18", "title": "Mean effective pressure", "text": "A single-acting air compressor has a volumetric efficiency of 87% and runs at 500 rpm. It takes in air at 100 kPa and 30°C and discharges it at 600 kPa. The air handled is 6 m³/min measured at discharge conditions. If the compression is isentropic, find the mean effective pressure in kPa.", "choices": ["182 kPa", "193 kPa", "198 kPa", "204 kPa"], "key": "D", "steps": [{"l": "Suction volume", "eq": [["V<sub>1</sub>", "V<sub>2</sub> (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/k</sup>", "6 × 6<sup>1/1.4</sup>", "21.58 m³/min"]]}, {"l": "Displacement", "eq": [["V<sub>D</sub>", "<span class=\"fr\"><span>V<sub>1</sub></span><span>η<sub>v</sub></span></span>", "<span class=\"fr\"><span>21.58</span><span>0.87</span></span>", "24.80 m³/min"]]}, {"l": "Work", "eq": [["W", "k ÷ (k − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(k−1)/k</sup> − 1]", "3.5 × 100 × 21.58 × [6<sup>0.2857</sup> − 1]", "5,048 kJ/min"]]}, {"l": "Mean effective pressure", "eq": [["P<sub>m</sub>", "<span class=\"fr\"><span>W</span><span>V<sub>D</sub></span></span>", "<span class=\"fr\"><span>5,048</span><span>24.80</span></span>", "<b>203.6 kPa</b>"]]}], "ans": "P<sub>m</sub> ≈ 204 kPa", "note": null, "ill": "pv", "ip": {}, "chg": []}, {"n": 19, "src": "Air compressor 19", "title": "Mass of compressed air with valve losses", "text": "A single-acting reciprocating air compressor has a clearance volume of 10%. Air is received at 90 kPa and 29.3°C and discharged at 600 kPa. The compression and expansion are polytropic with n = 1.28. The pressure drop is 5 kPa at the suction port and 10 kPa at the discharge port. The piston displacement is 500 cm³ per cycle at 900 rpm. Determine the mass of compressed air in kg/h.", "choices": ["16.76 kg/h", "20.45 kg/h", "98.33 kg/h", "28.23 kg/h"], "key": "A", "steps": [{"l": "Displacement", "eq": [["V<sub>D</sub>", "500 × 900", "450,000 cm³/min", "0.45 m³/min"]]}, {"l": "Cylinder pressures", "eq": [["P<sub>1</sub>", "90 − 5", "85 kPa"], ["P<sub>2</sub>", "600 + 10", "610 kPa"]]}, {"l": "", "eq": [["η<sub>v</sub>", "1 + c − c (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup>", "1 + 0.10 − 0.10 × (610 ÷ 85)<sup>1/1.28</sup>", "0.6337"]]}, {"l": "", "eq": [["V<sub>1</sub>", "η<sub>v</sub> V<sub>D</sub>", "0.6337 × 0.45", "0.2852 m³/min"]]}, {"l": "", "eq": [["m", "<span class=\"fr\"><span>P<sub>1</sub>V<sub>1</sub></span><span>(RT<sub>1</sub>)</span></span>", "<span class=\"fr\"><span>85 × 0.2852</span><span>0.287 × 302.3</span></span>", "0.2794 kg/min"]]}, {"l": "In kg/h", "eq": [["0.2794 × 60", "<b>16.76 kg/h</b>"]]}], "ans": "m ≈ 16.76 kg/h", "note": null, "ill": "cyl", "ip": {"a": "c = 10%", "b": "n = 1.28", "c": "900 rpm"}, "chg": []}, {"n": 20, "src": "Air compressor 20", "title": "Free air capacity of a single-acting compressor", "text": "A single-acting air compressor operates at 150 rpm with air at 97.9 kPa and 27°C and discharges at 379 kPa to a cylindrical tank. The bore and stroke are 355 mm and 381 mm, with 5% clearance. The surrounding air is at 100 kPa and 20°C and the compression and expansion follow PV<sup>1.3</sup> = C. Determine the free air capacity in m³/s.", "choices": ["0.0819 m³/s", "2.13 m³/s", "1.23 m³/s", "4.23 m³/s"], "key": "A", "steps": [{"l": "Displacement", "eq": [["V<sub>D</sub>", "π/4 × 0.355² × 0.381 × (150 ÷ 60)", "0.09428 m³/s"]]}, {"l": "", "eq": [["η<sub>v</sub>", "1 + 0.05 − 0.05 × (379 ÷ 97.9)<sup>1/1.3</sup>", "0.9084"]]}, {"l": "", "eq": [["V<sub>1</sub>", "η<sub>v</sub> V<sub>D</sub>", "0.9084 × 0.09428", "0.085639 m³/s"]]}, {"l": "Free air", "eq": [["P<sub>F</sub>V<sub>F</sub> ÷ T<sub>F</sub>", "<span class=\"fr\"><span>P<sub>1</sub>V<sub>1</sub></span><span>T<sub>1</sub></span></span>"], ["V<sub>F</sub>", "<span class=\"fr\"><span>97.9 × 0.085639 × 293</span><span>300 × 100</span></span>", "<b>0.08188 m³/s</b>"]]}], "ans": "V<sub>F</sub> ≈ 0.0819 m³/s", "note": null, "ill": "tank", "ip": {"a": "free air 100 kPa, 20°C", "b": "tank 379 kPa", "c": "150 rpm"}, "chg": []}, {"n": 21, "src": "Air compressor 21", "title": "Percent clearance of a double-acting compressor", "text": "The piston displacement of a double-acting compressor is 0.358 m³/s. It delivers gas from 101.325 kPa and 300 K to 675 kPa at the rate of 0.166 m³/s at 150 rpm. The exponent for compression and expansion is 1.33. Find the percent clearance.", "choices": ["16.96%", "14.23%", "12.34%", "18.44%"], "key": "A", "steps": [{"l": "Volumetric efficiency", "eq": [["η<sub>v</sub>", "<span class=\"fr\"><span>V<sub>1</sub></span><span>V<sub>D</sub></span></span>", "<span class=\"fr\"><span>0.166</span><span>0.358</span></span>", "0.4637"]]}, {"l": "", "eq": [["η<sub>v</sub>", "1 + c − c (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup>"], ["c", "<span class=\"fr\"><span>(1 − η<sub>v</sub>)</span><span>((P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup> − 1)</span></span>"]]}, {"l": "", "eq": [["c", "<span class=\"fr\"><span>1 − 0.4637</span><span>((675 ÷ 101.325)<sup>1/1.33</sup> − 1)</span></span>", "0.1696"]]}, {"l": "", "eq": [["Clearance", "<b>16.96%</b>"]]}], "ans": "c ≈ 16.96%", "note": null, "ill": "cyl", "ip": {"a": "double acting", "b": "0.358 m³/s", "c": "150 rpm"}, "chg": []}, {"n": 22, "src": "Air compressor 22", "title": "Bore and stroke of a double-acting compressor", "text": "The piston displacement of a double-acting compressor is 0.358 m³/s at 150 rpm. Find the bore and stroke, assuming bore = stroke.", "choices": ["300 mm", "400 mm", "350 mm", "450 mm"], "key": "D", "steps": [{"l": "", "eq": [["V<sub>D</sub>", "2 × π/4 D² L N"], ["L", "D"]]}, {"l": "", "eq": [["D", "(V<sub>D</sub> ÷ (2 × π/4 × N))<sup>1/3</sup>", "(0.358 ÷ (2 × π/4 × 150/60))<sup>1/3</sup>", "0.4501 m"]]}, {"l": "", "eq": [["Bore", "stroke", "<b>450 mm</b>"]]}], "ans": "D = L ≈ 450 mm", "note": null, "ill": "cyl", "ip": {"a": "D = L", "b": "double acting", "c": "150 rpm"}, "chg": []}, {"n": 23, "src": "Air compressor 23", "title": "Displacement of the first stage", "text": "A two-stage, double-acting air compressor has cylinders of 16 in and 10 in bore and a 7 in stroke and runs at 600 rpm. Calculate the piston displacement of the first (low-pressure) stage in m³/h.", "choices": ["562 m³/h", "762 m³/h", "1,661 m³/h", "833 m³/h"], "key": "C", "steps": [{"l": "First stage (16 in)", "eq": [["V<sub>D</sub>", "2 × π/4 × (16 ÷ 12)² × (7 ÷ 12) × 600", "977.4 ft³/min"]]}, {"l": "In m³/h", "eq": [["977.4 × 60 ÷ 35.31", "<b>1,661 m³/h</b>"]]}], "ans": "V<sub>D</sub> ≈ 1,661 m³/h", "note": null, "ill": "two", "ip": {"a": "16 in LP", "b": "intercooler", "c": "10 in HP"}, "chg": []}, {"n": 24, "src": "Air compressor 24", "title": "Standard air delivered by a two-cylinder compressor", "text": "A two-cylinder single-acting air compressor is directly coupled to a motor running at 1000 rpm. Each cylinder is 150 mm × 200 mm, the clearance is 10% of the displacement, and the exponent n for compression and re-expansion is 1.6. Calculate the volume rate of air delivery in terms of standard air (21.11°C and 101.325 kPa) for a delivery pressure 8 times the ambient pressure, with ambient air at 300 K and 1 bar.", "choices": ["2 m³/min", "4 m³/min", "3 m³/min", "5 m³/min"], "key": "D", "steps": [{"l": "Displacement of two cylinders", "eq": [["V<sub>D</sub>", "2 × π/4 × 0.15² × 0.2 × 1000", "7.069 m³/min"]]}, {"l": "", "eq": [["η<sub>v</sub>", "1 + 0.10 − 0.10 × 8<sup>1/1.6</sup>", "0.733"]]}, {"l": "Suction volume", "eq": [["V<sub>1</sub>", "0.733 × 7.069", "5.183 m³/min"]]}, {"l": "Standard air", "eq": [["P<sub>s</sub>V<sub>s</sub> ÷ T<sub>s</sub>", "<span class=\"fr\"><span>P<sub>1</sub>V<sub>1</sub></span><span>T<sub>1</sub></span></span>"], ["V<sub>s</sub>", "<span class=\"fr\"><span>100 × 5.183 × (21.11 + 273)</span><span>300 × 101.325</span></span>", "<b>5.014 m³/min</b>"]]}], "ans": "V<sub>s</sub> ≈ 5.01 m³/min", "note": null, "ill": "cyl", "ip": {"a": "150 mm × 200 mm", "b": "2 cylinders", "c": "1000 rpm"}, "chg": []}, {"n": 25, "src": "Air compressor 25", "title": "Compression efficiency of a two-stage compressor", "text": "A two-stage compressor with a first-stage piston displacement of 94,390 cm³/s is driven by a 35 hp motor. The suction temperature is 22°C, the volumetric efficiency is 85% and the mechanical efficiency is 95%. The intercooler pressure is 30 psig and the air enters and leaves the intercooler at 105°C and 44°C. The final discharge pressure is 100 psig and the suction pressure is 14.5 psia. Find the compression efficiency.", "choices": ["77.7%", "63.34%", "87.34%", "98.23%"], "key": "A", "steps": [{"l": "Pressures", "eq": [["P<sub>1</sub>", "<span class=\"fr\"><span>14.5 × 101.325</span><span>14.7</span></span>", "99.95 kPa"], ["P<sub>x</sub>", "<span class=\"fr\"><span>(30 + 14.7) × 101.325</span><span>14.7</span></span>", "308.11 kPa"], ["P<sub>2</sub>", "<span class=\"fr\"><span>(100 + 14.7) × 101.325</span><span>14.7</span></span>", "790.61 kPa"]]}, {"l": "Suction volume", "eq": [["V<sub>1</sub>", "0.09439 × 0.85", "0.08023 m³/s"]]}, {"l": "Mass flow", "eq": [["m", "<span class=\"fr\"><span>P<sub>1</sub>V<sub>1</sub></span><span>(RT<sub>1</sub>)</span></span>", "<span class=\"fr\"><span>99.95 × 0.08023</span><span>0.287 × 295</span></span>", "0.0947 kg/s"]]}, {"l": "Exponent from the first-stage temperatures", "eq": [["(105 + 273) ÷ (22 + 273)", "(308.11 ÷ 99.95)<sup>(n−1)/n</sup>"], ["n", "1.2824"]]}, {"l": "First-stage work", "eq": [["W<sub>1</sub>", "n ÷ (n − 1) × mRT<sub>1</sub> [(P<sub>x</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]", "10.245 kW"]]}, {"l": "Second-stage work (T = 44 + 273)", "eq": [["W<sub>2</sub>", "n ÷ (n − 1) × mRT [(P<sub>2</sub> ÷ P<sub>x</sub>)<sup>(n−1)/n</sup> − 1]", "9.024 kW"]]}, {"l": "Total compression work", "eq": [["W", "10.245 + 9.024", "19.27 kW"]]}, {"l": "", "eq": [["Compression efficiency", "<span class=\"fr\"><span>W</span><span>(motor output × η<sub>m</sub>)</span></span>", "<span class=\"fr\"><span>19.27</span><span>35 × 0.746 × 0.95</span></span>", "<b>77.69%</b>"]]}], "ans": "η ≈ 77.7%", "note": null, "ill": "two", "ip": {"a": "14.5 psia", "b": "30 psig, 105°C → 44°C", "c": "100 psig"}, "chg": []}, {"n": 26, "src": "Air compressor 26", "title": "Saving in work by two-stage compression", "text": "An air compressor is to compress 8.5 m³/min from 98.56 kPa to 985.6 kPa. Assuming ideal conditions and n = 1.3, what is the saving in work due to two staging?", "choices": ["zero", "4.6 kW", "5.6 kW", "3.5 kW"], "key": "C", "steps": [{"l": "Single stage", "eq": [["W", "n ÷ (n − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]", "1.3 ÷ 0.3 × 98.56 × (8.5 ÷ 60) × [10<sup>0.3/1.3</sup> − 1]", "42.43 kW"]]}, {"l": "Intercooler pressure", "eq": [["P<sub>x</sub>", "√(98.56 × 985.6)", "311.67 kPa"]]}, {"l": "Two stages", "eq": [["W", "2 × 1.3 ÷ 0.3 × 98.56 × (8.5 ÷ 60) × [(311.67 ÷ 98.56)<sup>0.3/1.3</sup> − 1]", "36.83 kW"]]}, {"l": "", "eq": [["Saving", "42.43 − 36.83", "<b>5.60 kW</b>"]]}], "ans": "Saving ≈ 5.6 kW", "note": null, "ill": "two", "ip": {"a": "98.56 kPa", "b": "Px", "c": "985.6 kPa"}, "chg": []}, {"n": 27, "src": "Air compressor 27", "title": "Power for isothermal compression", "text": "A single-stage air compressor handles 0.454 m³/s of atmospheric air at 27°C and delivers it to a receiver at 652.75 kPa. Its isothermal efficiency is 0.85 and its mechanical efficiency is 0.90. What power in kW is required to drive it?", "choices": ["95 kW", "112 kW", "120 kW", "100 kW"], "key": "B", "steps": [{"l": "Isothermal work", "eq": [["W", "P<sub>1</sub>V<sub>1</sub> ln (P<sub>2</sub> ÷ P<sub>1</sub>)", "101.3 × 0.454 × ln (652.75 ÷ 101.3)", "85.68 kW"]]}, {"l": "", "eq": [["Input power", "<span class=\"fr\"><span>W</span><span>(η<sub>iso</sub> η<sub>m</sub>)</span></span>", "<span class=\"fr\"><span>85.68</span><span>0.85 × 0.90</span></span>", "<b>112.0 kW</b>"]]}], "ans": "P ≈ 112 kW", "note": null, "ill": "chain", "ip": {}, "chg": []}, {"n": 28, "src": "Air compressor 28", "title": "Heat removed in the intercooler", "text": "A two-stage compressor receives 0.50 kg/s of air at 120 kPa and 300 K and delivers it at 7 MPa. Find the heat transferred in the intercooler. Use n = 1.4, c<sub>p</sub> = 1.0 kJ/kg·K and perfect intercooling (the air leaves the intercooler at 300 K).", "choices": ["118.14 kW", "134.55 kW", "233.23 kW", "187.34 kW"], "key": "A", "steps": [{"l": "Intercooler pressure", "eq": [["P<sub>x</sub>", "√(120 × 7000)", "916.5 kPa"]]}, {"l": "Temperature after the first stage", "eq": [["T<sub>x</sub>", "T<sub>1</sub> (P<sub>x</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup>", "300 × (916.5 ÷ 120)<sup>0.4/1.4</sup>", "536.28 K"]]}, {"l": "Heat removed", "eq": [["Q", "m c<sub>p</sub> (T<sub>x</sub> − T<sub>1</sub>)", "0.5 × 1.0 × (536.28 − 300)", "<b>118.14 kW</b>"]]}], "ans": "Q ≈ 118.14 kW", "note": null, "ill": "two", "ip": {"a": "120 kPa, 300 K", "b": "intercooler", "c": "7 MPa"}, "chg": []}, {"n": 29, "src": "Air compressor 29", "title": "Adiabatic efficiency", "text": "An air compressor is tested and the electric motor is found to use 37.3 kW when the compressor handles 0.189 m³/s of air at 101.4 kPa and 300 K and discharges it at 377.1 kPa. Determine the adiabatic efficiency. Use k = 1.4.", "choices": ["67.34%", "76.34%", "81.89%", "92.34%"], "key": "C", "steps": [{"l": "Adiabatic work", "eq": [["W", "k ÷ (k − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(k−1)/k</sup> − 1]", "3.5 × 101.4 × 0.189 × [(377.1 ÷ 101.4)<sup>0.2857</sup> − 1]", "30.55 kW"]]}, {"l": "", "eq": [["Adiabatic efficiency", "<span class=\"fr\"><span>W</span><span>input</span></span>", "<span class=\"fr\"><span>30.55</span><span>37.3</span></span>", "<b>81.89%</b>"]]}], "ans": "η<sub>ad</sub> ≈ 81.9%", "note": null, "ill": "chain", "ip": {}, "chg": []}, {"n": 30, "src": "Air compressor 30", "title": "Isothermal efficiency", "text": "For the same test (37.3 kW motor input, 0.189 m³/s of air at 101.4 kPa and 300 K, discharged at 377.1 kPa), determine the isothermal efficiency.", "choices": ["67.34%", "76.34%", "81.89%", "67.48%"], "key": "D", "steps": [{"l": "Isothermal work", "eq": [["W", "P<sub>1</sub>V<sub>1</sub> ln (P<sub>2</sub> ÷ P<sub>1</sub>)", "101.4 × 0.189 × ln (377.1 ÷ 101.4)", "25.17 kW"]]}, {"l": "", "eq": [["Isothermal efficiency", "<span class=\"fr\"><span>W</span><span>input</span></span>", "<span class=\"fr\"><span>25.17</span><span>37.3</span></span>", "<b>67.48%</b>"]]}], "ans": "η<sub>iso</sub> ≈ 67.48%", "note": null, "ill": "chain", "ip": {}, "chg": []}, {"n": 31, "src": "Air compressor 31", "title": "Volumetric efficiency from a test", "text": "A single-cylinder, double-acting compressor with a bore and stroke of 0.45 m × 0.45 m is tested at 150 rpm. It delivers gas at the rate of 0.166 m³/s from 101.3 kPa and 300 K to 675 kPa, with n = 1.33 for expansion and compression. Calculate the volumetric efficiency.", "choices": ["46.39%", "56.23%", "48.34%", "74.23%"], "key": "A", "steps": [{"l": "Displacement", "eq": [["V<sub>D</sub>", "2 × π/4 × 0.45² × 0.45 × (150 ÷ 60)", "0.3578 m³/s"]]}, {"l": "", "eq": [["η<sub>v</sub>", "<span class=\"fr\"><span>V<sub>1</sub></span><span>V<sub>D</sub></span></span>", "<span class=\"fr\"><span>0.166</span><span>0.3578</span></span>", "<b>46.39%</b>"]]}], "ans": "η<sub>v</sub> ≈ 46.39%", "note": null, "ill": "cyl", "ip": {"a": "0.45 m × 0.45 m", "b": "double acting", "c": "150 rpm"}, "chg": []}, {"n": 32, "src": "Air compressor 32", "title": "Volumetric efficiency with valve pressure drops", "text": "A reciprocating compressor with 3% clearance receives air at 100 kPa and 300 K and discharges it at 1.0 MPa. The expansion and compression are polytropic with n = 1.25. There is a 5% pressure drop through the inlet and outlet valves. Find the volumetric efficiency.", "choices": ["76.23%", "82.50%", "98.33%", "65.33%"], "key": "B", "steps": [{"l": "Inlet valve loss", "eq": [["P<sub>1</sub>", "100 × (1 − 0.05)", "95 kPa"]]}, {"l": "Outlet valve loss", "eq": [["P<sub>2</sub>", "1000 × (1 + 0.05)", "1,050 kPa"]]}, {"l": "", "eq": [["η<sub>v</sub>", "1 + c − c (P<sub>2</sub> ÷ P<sub>1</sub>)<sup>1/n</sup>", "1 + 0.03 − 0.03 × (1050 ÷ 95)<sup>1/1.25</sup>", "<b>82.49%</b>"]]}], "ans": "η<sub>v</sub> ≈ 82.5%", "note": null, "ill": "cyl", "ip": {"a": "c = 3%", "b": "n = 1.25", "c": "5% valve drop"}, "chg": []}, {"n": 33, "src": "Air compressor 33", "title": "Compressor power with clearance", "text": "A reciprocating compressor has 5% clearance and a bore and stroke of 25 cm × 30 cm. It operates at 500 rpm. Air enters the cylinder at 27°C and 95 kPa and is discharged at 2000 kPa. If n = 1.3, determine the compressor power.", "choices": ["12.34 kW", "18.45 kW", "27.26 kW", "34.23 kW"], "key": "C", "steps": [{"l": "", "eq": [["η<sub>v</sub>", "1 + 0.05 − 0.05 × (2000 ÷ 95)<sup>1/1.3</sup>", "0.5289"]]}, {"l": "", "eq": [["V<sub>D</sub>", "π/4 × 0.25² × 0.3 × (500 ÷ 60)", "0.1227 m³/s"]]}, {"l": "", "eq": [["V<sub>1</sub>", "0.5289 × 0.1227", "0.0649 m³/s"]]}, {"l": "", "eq": [["W", "n ÷ (n − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]", "4.333 × 95 × 0.0649 × [(2000 ÷ 95)<sup>0.3/1.3</sup> − 1]", "<b>27.26 kW</b>"]]}], "ans": "W ≈ 27.26 kW", "note": null, "ill": "cyl", "ip": {"a": "25 cm × 30 cm", "b": "c = 5%", "c": "500 rpm"}, "chg": []}, {"n": 34, "src": "Air compressor 34", "title": "Water-jacketed air compressor", "text": "A water-jacketed air compressor handles 0.143 m³/s of air entering at 96.5 kPa and 21°C and leaving at 480 kPa and 132°C. Cooling water of 10.9 kg/h enters the jacket at 15°C and leaves at 21°C. Determine the compressor power. Use c<sub>p</sub> = 1.005 kJ/kg·K for air.", "choices": ["18.32 kW", "17.23 kW", "34.44 kW", "26.17 kW"], "key": "A", "steps": [{"l": "Mass flow of air", "eq": [["m", "<span class=\"fr\"><span>(P<sub>1</sub>V<sub>1</sub>)</span><span>(R T<sub>1</sub>)</span></span>", "<span class=\"fr\"><span>96.5 × 0.143</span><span>0.287 × 294</span></span>", "0.1635 kg/s"]]}, {"l": "Steady-flow energy balance", "eq": [["P", "m c<sub>p</sub> (T<sub>2</sub> − T<sub>1</sub>) + Q"]]}, {"l": "Enthalpy rise of the air", "eq": [["m c<sub>p</sub> (T<sub>2</sub> − T<sub>1</sub>)", "0.1635 × 1.005 × (132 − 21)", "18.24 kW"]]}, {"l": "Heat taken by the jacket water", "eq": [["Q", "m<sub>w</sub> c<sub>w</sub> Δt", "(10.9 ÷ 3600) × 4.187 × (21 − 15)", "0.076 kW"]]}, {"l": "Compressor power", "eq": [["P", "18.24 + 0.076", "<b>18.32 kW</b>"]]}], "ans": "P ≈ 18.32 kW", "note": null, "ill": "chain", "ip": {}, "chg": []}, {"n": 35, "src": "Air compressor 35", "title": "Power increase when the intercooler fails", "text": "A two-stage compressor operates between constant pressure limits of 98.6 kPa and 1.103 MPa. The swept volume of the low-pressure piston is 0.142 m³. Because the intercooler cooling water fails, the air passes to the high-pressure cylinder without any reduction in temperature. Using PV<sup>1.2</sup> = C, determine the percentage increase in power compared with perfect intercooling.", "choices": ["26%", "21%", "11%", "16%"], "key": "C", "steps": [{"l": "Intercooler pressure", "eq": [["P<sub>x</sub>", "√(98.6 × 1103)", "329.8 kPa"]]}, {"l": "Perfect intercooling", "eq": [["W", "2 × n ÷ (n − 1) × P<sub>1</sub>V<sub>1</sub> [(P<sub>x</sub> ÷ P<sub>1</sub>)<sup>(n−1)/n</sup> − 1]", "2 × 6 × 98.6 × 0.142 × [(329.8 ÷ 98.6)<sup>0.2/1.2</sup> − 1]", "37.45 kJ"]]}, {"l": "No intercooling (one continuous compression)", "eq": [["W", "6 × 98.6 × 0.142 × [(1103 ÷ 98.6)<sup>0.2/1.2</sup> − 1]", "41.62 kJ"]]}, {"l": "", "eq": [["Increase", "<span class=\"fr\"><span>41.62 − 37.45</span><span>37.45</span></span>", "<b>11.15%</b>"]]}], "ans": "Increase ≈ 11.1%", "note": null, "ill": "two", "ip": {"a": "98.6 kPa", "b": "no cooling", "c": "1.103 MPa"}, "chg": []}, {"n": 36, "src": "Air compressor 36", "title": "Isentropic compressor work per kilogram", "text": "An ideal single-stage air compressor without clearance takes in air at 100 kPa and 16°C and delivers it at 413 kPa after isentropic compression. What is the work done by the compressor in kJ/kg?", "choices": ["−145.0 kJ/kg", "−59.22 kJ/kg", "−52.43 kJ/kg", "−56.13 kJ/kg"], "key": "A", "steps": [{"l": "", "eq": [["W ÷ m", "−k ÷ (k − 1) × R T<sub>1</sub> [(P<sub>2</sub> ÷ P<sub>1</sub>)<sup>(k−1)/k</sup> − 1]", "−3.5 × 0.287 × (16 + 273) × [(413 ÷ 100)<sup>0.4/1.4</sup> − 1]", "<b>−145.0 kJ/kg</b>"]]}], "ans": "W ÷ m ≈ −145.0 kJ/kg", "note": null, "ill": "pv", "ip": {}, "chg": []}];
+/* ---------- proper fractions and radicals ---------- */
+function pretty(s){
+ const strip=h=>h.replace(/^\s+|\s+$/g,"");
+ const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+ const supHTML=c=>{const m=c.match(/^(.+?)\/([^\/]+)$/);if(m&&!/[<>]/.test(c)){let n=m[1];if(/^\(.*\)$/.test(n))n=n.slice(1,-1);return `<sup><span class="sf"><span>${n}</span><span>${m[2]}</span></span></sup>`;}return `<sup>${c}</sup>`;};
+ function parse(str){
+  const T=[];let i=0;const n=str.length;
+  const last=()=>T[T.length-1];
+  while(i<n){
+   const c=str[i];
+   if(str.startsWith('<span class="fr">',i)){
+    const m=str.slice(i).match(/^<span class="fr"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/span>/);
+    if(m){const un=h=>{h=strip(h);while(/^\([\s\S]*\)$/.test(h)&&bal(h.slice(1,-1)))h=strip(h.slice(1,-1));return h;};
+     T.push({k:"a",h:frac(parse(un(m[1])),parse(un(m[2]))),sup:""});i+=m[0].length;continue;}
+   }
+   if(c==="<"){
+    const e=str.indexOf(">",i);const tag=str.slice(i,e+1);
+    if(tag==="<sup>"||tag==="<sub>"){const nm=tag.slice(1,4),cl=`</${nm}>`,j=str.indexOf(cl,e);const inner=str.slice(e+1,j);
+     const h=nm==="sup"?supHTML(inner):`<sub>${inner}</sub>`;
+     const L=last();if(L&&L.k==="a")L.sup+=h;else T.push({k:"a",h:"",sup:h});i=j+cl.length;continue;}
+    T.push({k:"r",h:tag});i=e+1;continue;}
+   if(c===" "){T.push({k:"w",h:" "});i++;continue;}
+   if(c==="("||c==="["){const cl=c==="("?")":"]";let d=0,j=i;for(;j<n;j++){if(str[j]===c)d++;else if(str[j]===cl){d--;if(!d)break;}}
+    const inner=str.slice(i+1,j);T.push({k:"a",g:inner,o:c,cl:cl,h:c+parse(inner)+cl,sup:""});i=j+1;continue;}
+   if("×+=−-≈".includes(c)||(c===","&&!/\d/.test(str[i+1]||""))){T.push({k:"o",h:c});i++;continue;}
+   if(c==="÷"){T.push({k:"d"});i++;continue;}
+   if(c==="√"){T.push({k:"s"});i++;continue;}
+   let j=i;while(j<n&&!(" <([×+=−-≈÷√".includes(str[j])||(str[j]===","&&!/\d/.test(str[j+1]||""))))j++;
+   if(j===i)j=i+1;
+   T.push({k:"a",h:str.slice(i,j),sup:"",wd:true});i=j;
+  }
+  /* assemble */
+  const full=a=>a.h+a.sup;
+  const operand=a=>a.g!==undefined&&!a.sup?parse(strip(a.g)):full(a);
+  const out=[];
+  for(let q=0;q<T.length;q++){
+   const t=T[q];
+   if(t.k==="d"){let p=out.length-1;while(p>=0&&out[p].k!=="a")p--;
+    let r=q+1;while(r<T.length&&T[r].k==="w")r++;
+    let nx=T[r];
+    if(nx&&nx.k==="s"){/* radical as denominator */ }
+    if(p>=0&&nx&&nx.k==="a"){const a=out[p];const nn=T[r];
+     let nxt=r+1;/* attach following sup/sub handled in parse */
+     const num=operand(a),den=operand(nn);out.length=p;out.push({k:"a",h:frac(num,den),sup:""});q=r;continue;}
+    out.push({k:"o",h:"÷"});continue;}
+   if(t.k==="s"){let r=q+1;while(r<T.length&&T[r].k==="w")r++;const nx=T[r];
+    if(nx&&nx.k==="a"){const inner=nx.g!==undefined&&!nx.sup?parse(strip(nx.g)):full(nx);
+     out.push({k:"a",h:`<span class="rad"><span class="rs"><svg class="rl" viewBox="0 0 9 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.6 20 L8.8 0"/></svg><svg class="rt" viewBox="0 0 4 8" aria-hidden="true"><path d="M0.4 2.6 L3.4 7.2"/></svg></span><span class="rr">${inner}</span></span>`,sup:""});q=r;continue;}
+    out.push({k:"o",h:"√"});continue;}
+   if(t.k==="a"&&t.wd){let m=t.h.match(/^([²³]*)\/(γ|\d*g)$/);
+    if(m){let p=out.length-1;while(p>=0&&out[p].k==="w")p--;
+     if(p>=0&&out[p].k==="a"){const A=out[p];const num=operand({g:A.g,sup:A.sup,h:A.h})+m[1];out.length=p;out.push({k:"a",h:frac(num,m[2]),sup:""});continue;}}
+    m=t.h.match(/^(.+?)\/(γ|\d*g)$/);
+    if(m){out.push({k:"a",h:frac(m[1]+t.sup,m[2]),sup:""});continue;}}
+   out.push(t);
+  }
+  return out.map(t=>{if(t.k==="a"){let h=t.h;
+    if(t.wd){const m=h.match(/^(\d+(?:\.\d+)?|π)\/(\d+(?:\.\d+)?|π)$/);if(m)h=frac(m[1],m[2]);}
+    return h+t.sup;}
+   return t.h;}).join("");
+ }
+ function bal(x){let d=0;for(const ch of x){if(ch==="(")d++;else if(ch===")"){d--;if(d<0)return false;}}return d===0;}
+ return parse(s);
+}
+/* ---------- practice problems ---------- */
+const it=(x,y,s,a="middle",k="")=>`<text x="${x}" y="${y}" text-anchor="${a}"${k?` class="${k}"`:""}>${s}</text>`;
+const pipe=(d)=>`<path d="${d}" class="pp0"/>`;
+const flowl=(d)=>`<path d="${d}" class="pflow"/>`;
+const ptc=(d,n,dur,cls)=>Array.from({length:n},(_,i)=>`<circle r="4" cx="0" cy="0" class="ptc ${cls||""}" style="offset-path:path('${d}');animation-duration:${dur}s;animation-delay:-${(dur/n*i).toFixed(2)}s"/>`).join("");
+const wheel=(x,y,r,dur=1.6,rev=false)=>`<g transform="translate(${x} ${y})"><g class="spin" style="animation-duration:${dur}s;${rev?"animation-direction:reverse":""}"><circle r="${r}" class="wh"/>${[0,1,2,3,4,5].map(k=>`<line x1="0" y1="0" x2="${(r*.85*Math.cos(k*1.0472)).toFixed(1)}" y2="${(r*.85*Math.sin(k*1.0472)).toFixed(1)}" class="wsp"/>`).join("")}<circle r="${r*.18}" class="whub"/></g></g>`;
+const ILL={
+ cyl:l=>`<g transform="translate(-34 0)"><rect x="126" y="40" width="158" height="112" rx="5" class="cylw"/><clipPath id="cylc"><rect x="130" y="40" width="150" height="108"/></clipPath>
+  <g clip-path="url(#cylc)"><rect x="130" y="68" width="150" height="80" class="air-cmp"/><g class="pist"><rect x="130" y="56" width="150" height="12" class="pst"/><line x1="205" y1="56" x2="205" y2="0" class="rod"/><circle cx="205" cy="6" r="4" class="whub"/></g></g>
+  <rect x="146" y="150" width="22" height="7" class="vlv"/><rect x="242" y="150" width="22" height="7" class="vlv"/>
+  <g class="v-in">${"<path d=\"M157 176 L157 160\" class=\"arw\"/><polygon points=\"157,157 152,165 162,165\" class=\"arh\"/>"}${it(157,188,"air in","middle","sm")}</g>
+  <g class="v-out"><path d="M253 160 L253 176" class="arw hot"/><polygon points="253,180 248,172 258,172" class="arh hot"/>${it(253,190,"air out","middle","sm")}</g>
+  <line x1="104" y1="56" x2="104" y2="128" class="dim"/><polygon points="104,56 100,64 108,64" class="dimh"/><polygon points="104,128 100,120 108,120" class="dimh"/>${it(98,96,"L","end","sm")}
+</g>
+  ${it(262,70,l.a||"","start")}${it(262,92,l.b||"","start")}${it(262,114,l.c||"","start")}${it(262,140,"down: compress","start","sm hotf")}${it(262,156,"up: intake","start","sm")}`,
+ two:l=>{const d="M5 110 L30 110 L65 110 L100 90 L165 90 L200 90 L235 90 L300 90 L335 110 L370 110 L420 110";
+  return `<rect x="30" y="70" width="70" height="80" rx="6" class="box"/><rect x="300" y="70" width="70" height="80" rx="6" class="box"/><rect x="165" y="60" width="70" height="100" rx="6" class="box cool"/>
+  ${pipe(d)}${wheel(65,110,22,1.8)}${wheel(335,110,22,1.2)}
+  <path d="M175 80 q8 -6 16 0 t16 0 t16 0 M175 105 q8 -6 16 0 t16 0 t16 0 M175 130 q8 -6 16 0 t16 0 t16 0" class="wave"/>
+  ${ptc(d,6,7,"st")}${it(65,164,"LP stage")}${it(335,164,"HP stage")}${it(200,178,"intercooler")}
+  ${it(8,66,l.a||"","start")}${it(200,40,l.b||"")}${it(425,66,l.c||"","end")}${it(8,186,"cold","start","sm cold")}${it(432,186,"hot","end","sm hotf")}`;},
+ tank:l=>{const d="M0 110 L120 110 M180 110 L262 110";
+  return `<clipPath id="tkc"><rect x="262" y="62" width="136" height="96" rx="30"/></clipPath>
+  <rect x="260" y="60" width="140" height="100" rx="31" class="box"/><g clip-path="url(#tkc)"><rect x="262" y="62" width="136" height="96" class="air-fill"/></g>
+  ${pipe("M0 110 L120 110")}${pipe("M180 110 L262 110")}${wheel(150,110,30,1.1)}
+  ${ptc("M0 110 L120 110",3,3,"st")}${ptc("M180 110 L262 110",2,2.4,"hot2")}
+  <g transform="translate(330 38)"><circle r="16" class="gau"/><line x1="0" y1="0" x2="0" y2="-12" class="ndl"/><circle r="2.5" class="whub"/></g>${it(330,70,"P","middle","sm")}
+  ${it(260,30,l.a||"","middle")}${it(8,92,l.b||"","start")}${it(330,176,l.c||"")}${it(150,158,"compressor","middle","sm")}${it(330,118,"receiver","middle","sm")}`;},
+ chain:l=>{const a="M130 85 L165 85",b="M275 85 L310 85";
+  return `<rect x="20" y="50" width="110" height="70" rx="8" class="box"/><rect x="165" y="50" width="110" height="70" rx="8" class="box"/><rect x="310" y="50" width="110" height="70" rx="8" class="box"/>
+  ${wheel(75,85,20,2.2)}${wheel(220,85,20,2.2,true)}
+  <g class="airout"><path d="M335 70 h60 M335 85 h60 M335 100 h60" class="pflow"/></g>
+  ${pipe(a)}${pipe(b)}${ptc(a,2,1.4,"hot2")}${ptc(b,2,1.4,"hot2")}
+  <g class="heat"><path d="M205 46 q4 -8 0 -14 t0 -14 M220 46 q4 -8 0 -14 t0 -14 M235 46 q4 -8 0 -14 t0 -14" class="wave hotw"/></g>
+  ${it(75,140,"Motor input")}${it(220,140,"Shaft work")}${it(365,140,"Air power")}${it(220,174,"efficiency = useful ÷ input","middle","sm")}${it(365,76,"","middle")}`;},
+ clr:l=>`<rect x="126" y="40" width="158" height="112" rx="5" class="cylw"/><clipPath id="clc"><rect x="130" y="40" width="150" height="108"/></clipPath>
+  <g clip-path="url(#clc)"><rect x="130" y="44" width="150" height="14" class="clrv"/><g class="pist2"><rect x="130" y="58" width="150" height="12" class="pst"/><line x1="205" y1="70" x2="205" y2="150" class="rod"/></g></g>
+  <line x1="130" y1="44" x2="280" y2="44" class="dim"/>${it(300,52,"clearance volume Vc","start","sm hotf")}
+  <line x1="104" y1="58" x2="104" y2="128" class="dim"/><polygon points="104,58 100,66 108,66" class="dimh"/><polygon points="104,128 100,120 108,120" class="dimh"/>${it(98,96,"displacement VD","end","sm")}
+  ${it(330,100,l.a||"","start")}${it(330,122,"c = Vc ÷ VD","start")}${it(330,144,"gas left at TDC","start","sm")}`,
+ pv:l=>{const pts=[];for(let i=0;i<=30;i++){const v=1-i/30,r=.35+.65*v,p=(Math.pow(1/r,1.3)-1)/(Math.pow(1/.35,1.3)-1);pts.push([140+160*v,130-80*p]);}
+  const d="M120 130 L300 130 L"+pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")+" L120 50 Z";
+  return `<line x1="100" y1="160" x2="360" y2="160" class="dim"/><line x1="100" y1="160" x2="100" y2="30" class="dim"/>${it(230,180,"volume V")}${it(88,98,"P","end")}
+  <path d="${d}" class="pvloop"/>${ptc(d.replace(" Z",""),1,5,"big")}
+  ${it(210,146,"intake at P1","middle","sm")}${it(130,40,"delivery at P2","start","sm")}${it(230,98,"work = area")}${it(285,108,"compression","middle","sm")}`;}
+};
+const LEVELS=[
+ {t:"Level 1: Piston displacement",d:"Start here. Learn how bore, stroke and speed give the volume swept by the piston, for single and double-acting cylinders.",l:[7,10,16,13,22]},
+ {t:"Level 2: Capacity and free air",d:"Builds on displacement. Find the volume and mass of air taken in, and convert it to free air at atmospheric conditions.",l:[4,1,6,14,20,24]},
+ {t:"Level 3: Clearance and volumetric efficiency",d:"Builds on capacity. See how clearance and the pressure ratio reduce the air actually taken in.",l:[8,21,31,32,19]},
+ {t:"Level 4: Work and power",d:"Builds on capacity. Use the polytropic, isentropic and isothermal work formulas and the mean effective pressure.",l:[3,36,2,27,33,9,18]},
+ {t:"Level 5: Efficiency and heat",d:"Builds on power. Compare real compressors with the ideal ones and account for the heat removed.",l:[29,30,17,34]},
+ {t:"Level 6: Multi-stage compression",d:"Uses everything above. Choose the intercooler pressure, find the work of each stage, and compare with single-stage compression.",l:[11,12,15,23,26,5,35,28,25]}];
+let _k=0;LEVELS.forEach((v,i)=>v.l.forEach(n=>{const p=PROBLEMS.find(x=>+x.n===n);p.k=++_k;p.lv=i+1;p.st=[5,11,12,15,23,25,26,28,35].includes(n)?"multi":"single";}));
+PROBLEMS.sort((a,b)=>a.k-b.k);
+const FIXI={"1":["pv"],"8":["clr"],"14":["tank",{a:"5,000 cm³ per cycle",b:"900 rpm",c:"75% volumetric efficiency"}]};
+PROBLEMS.forEach(p=>{const f=FIXI[p.n];if(!p.ill&&f){p.ill=f[0];if(f[1])p.ip=f[1];}});
+function probHTML(p){
+ const L="ABCD";
+ const ill=p.ill&&ILL[p.ill]?`<svg class="ill" viewBox="0 0 440 190" role="img" aria-label="Sketch for problem ${p.n}">${ILL[p.ill](p.ip||{})}</svg>`:"";
+ return `<article class="panel prob" id="p-${p.n}"><div class="ph"><span class="pn">Problem ${p.k}</span><span class="stg ${p.st}">${p.st==="multi"?"Multi-stage":"Single-stage"}</span><h3>${p.title}</h3></div>
+ <p class="pt">${p.text}</p>${ill}
+ <ol class="ch">${p.choices.map((c,i)=>`<li data-k="${L[i]}" ><b>${L[i]}.</b> ${c}</li>`).join("")}</ol>
+ <button type="button" class="solbtn" data-sol="${p.n}" aria-expanded="false">Show solution</button>
+ <div class="sol" hidden><h4>Solution</h4><ol class="steps">${p.steps.map(s=>`<li>${s.l?`<div class="sl">${s.l}</div>`:""}${s.eq.map(r=>r.length<2?`<div class="eq1">${pretty(r[0])}</div>`:`<div class="eq">${r.map((x,i)=>i==0?`<span class="lhs">${pretty(x)}</span><span class="eqs">=</span><span class="rhs">${pretty(r[1])}</span>`:(i==1?"":`<span class="lhs"></span><span class="eqs">=</span><span class="rhs${i==r.length-1?" last":""}">${pretty(x)}</span>`)).join("")}</div>`).join("")}</li>`).join("")}</ol><div class="ans"><b>Answer:</b> ${p.ans}${p.key?` <span class="key">Choice ${p.key}</span>`:""}</div></div></article>`;}
+/* ---------- flashcard mode ---------- */
+const FC={i:0,a:{},conf:false,t:null};
+function fcCard(){
+ const N=PROBLEMS.length,p=PROBLEMS[FC.i],L="ABCD",pick=FC.a[p.n],done=pick!==undefined;
+ const ok=Object.keys(FC.a).filter(n=>FC.a[n]===PROBLEMS.find(q=>String(q.n)===n).key).length,tot=Object.keys(FC.a).length;
+ const lv=LEVELS[p.lv-1];
+ const ill=p.ill&&ILL[p.ill]?`<svg class="ill" viewBox="0 0 440 190" role="img" aria-label="Sketch for problem ${p.k}">${ILL[p.ill](p.ip||{})}</svg>`:"";
+ const steps=p.steps.map(s=>`<li>${s.l?`<div class="sl">${s.l}</div>`:""}${s.eq.map(r=>r.length<2?`<div class="eq1">${pretty(r[0])}</div>`:`<div class="eq">${r.map((x,j)=>j==0?`<span class="lhs">${pretty(x)}</span><span class="eqs">=</span><span class="rhs">${pretty(r[1])}</span>`:(j==1?"":`<span class="lhs"></span><span class="eqs">=</span><span class="rhs${j==r.length-1?" last":""}">${pretty(x)}</span>`)).join("")}</div>`).join("")}</li>`).join("");
+ const fb=done?(pick===p.key?`<div class="fb good"><b>Correct.</b> Choice ${p.key} is the answer.</div>`:`<div class="fb bad"><b>Not quite.</b> You chose ${pick}. The answer is choice ${p.key}.</div>`):"";
+ return `<div class="fcbar"><div class="fctop"><span>Problem <b>${p.k}</b> of ${N}</span><span class="fcscore">Correct ${ok} of ${tot} answered</span><button type="button" class="fcreset${FC.conf?" conf":""}" data-fc="reset" ${tot===0&&FC.i===0?"disabled":""}>${FC.conf?"Click again to reset":"Reset"}</button></div>
+  <div class="fcprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${p.k}"><div class="fcfill" style="width:${(p.k/N*100).toFixed(1)}%"></div><div class="fcdone" style="width:${(tot/N*100).toFixed(1)}%"></div></div>
+  <div class="fclv">${LEVELS.map((v,j)=>`<button type="button" data-lv="${j+1}" class="${p.lv===j+1?"on":""}" title="${v.t}">Level ${j+1}</button>`).join("")}</div></div>
+ <article class="panel prob fcc"><div class="lvn">${lv.t}</div><div class="ph"><span class="pn">Problem ${p.k}</span><span class="stg ${p.st}">${p.st==="multi"?"Multi-stage":"Single-stage"}</span><h3>${p.title}</h3></div>
+ <p class="pt">${p.text}</p>${ill}
+ <div class="chq">Pick your answer</div>
+ <ol class="ch fcch">${p.choices.map((t,j)=>`<li><button type="button" class="chb${done?(L[j]===p.key?" right":(L[j]===pick?" wrong":"")):""}" data-pick="${L[j]}" ${done?"disabled":""}><b>${L[j]}.</b> ${t}</button></li>`).join("")}</ol>
+ ${fb}${done?`<div class="sol"><h4>Solution</h4><ol class="steps">${steps}</ol><div class="ans"><b>Answer:</b> ${p.ans}<span class="key">Choice ${p.key}</span></div></div>`:""}
+ <div class="fcnav"><button type="button" data-fc="prev" ${FC.i===0?"disabled":""}>Back</button><span class="fchint">${done?"":"Press A, B, C or D to answer"}</span><button type="button" class="${done?"go":""}" data-fc="next">${FC.i===N-1?(done?"See results":"Skip to results"):(done?"Next problem":"Skip")}</button></div></article>`;
+}
+function fcResults(){
+ const N=PROBLEMS.length,ok=Object.keys(FC.a).filter(n=>FC.a[n]===PROBLEMS.find(q=>String(q.n)===n).key).length,tot=Object.keys(FC.a).length;
+ const per=LEVELS.map((v,j)=>{const L=PROBLEMS.filter(p=>p.lv===j+1);const a=L.filter(p=>FC.a[p.n]!==undefined),r=a.filter(p=>FC.a[p.n]===p.key);return `<tr><td>${v.t}</td><td>${r.length} of ${L.length}</td></tr>`}).join("");
+ return `<div class="fcbar"><div class="fcprog"><div class="fcfill" style="width:100%"></div></div></div><article class="panel prob fcc"><h2>Results</h2><p class="fcbig">${ok} of ${N} correct</p><p>${tot} answered, ${N-tot} skipped.</p><div class="scroll"><table class="sum"><tr><th>Level</th><th>Correct</th></tr>${per}</table></div><div class="fcnav"><button type="button" data-fc="prev">Back to the last problem</button><span></span><button type="button" class="go" data-fc="restart">Start again</button></div></article>`;
+}
+function fcRender(){const h=document.getElementById("fc");if(!h)return;h.innerHTML=FC.i>=PROBLEMS.length?fcResults():fcCard();const t=document.getElementById("fcTop");if(t&&FC._scroll){t.scrollIntoView({block:"start"});}FC._scroll=false;}
+function practicePage(){
+ return `<div id="fcTop"></div><div id="fc">${FC.i>=PROBLEMS.length?fcResults():fcCard()}</div>`;
+}
+document.addEventListener("click",e=>{
+ const pk=e.target.closest("[data-pick]");
+ if(pk&&document.getElementById("fc")){const p=PROBLEMS[FC.i];if(FC.a[p.n]===undefined){FC.a[p.n]=pk.dataset.pick;fcRender();}return;}
+ const nv=e.target.closest("[data-fc]");
+ if(nv&&document.getElementById("fc")){const a=nv.dataset.fc;if(a==="next")FC.i=Math.min(PROBLEMS.length,FC.i+1);else if(a==="prev")FC.i=Math.max(0,FC.i-(FC.i>=PROBLEMS.length?1:1));else if(a==="restart"){FC.i=0;FC.a={};}
+  else if(a==="reset"){if(!FC.conf){FC.conf=true;clearTimeout(FC.t);FC.t=setTimeout(()=>{FC.conf=false;fcRender();},4000);fcRender();return;}clearTimeout(FC.t);FC.conf=false;FC.i=0;FC.a={};}FC.conf=false;FC._scroll=true;fcRender();return;}
+ const lv=e.target.closest("[data-lv]");
+ if(lv&&document.getElementById("fc")){FC.i=PROBLEMS.findIndex(p=>p.lv===+lv.dataset.lv);FC._scroll=true;fcRender();}
+});
+document.addEventListener("keydown",e=>{
+ if(!document.getElementById("fc")||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toUpperCase();
+ if("ABCD".includes(k)&&k.length===1&&FC.i<PROBLEMS.length){const p=PROBLEMS[FC.i];if(FC.a[p.n]===undefined){FC.a[p.n]=k;fcRender();}}
+ else if(e.key==="ArrowRight"||e.key==="Enter"){const p=PROBLEMS[FC.i];if(p&&FC.a[p.n]!==undefined&&FC.i<PROBLEMS.length&&e.target.tagName!=="BUTTON"){FC.i++;FC._scroll=true;fcRender();}}
+ else if(e.key==="ArrowLeft"&&FC.i>0){FC.i--;FC._scroll=true;fcRender();}
+});
+
+const $=s=>document.querySelector(s);
+const byId=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+TOPICS.forEach(t=>{t.p={...t.defaults};t.d=t.defaults;});
+const PERIOD=6;
+let current=null,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,speed=1,clock=1.1,last=null,lastDraw=0;
+const ui=()=>({playing,pos:frac(clock/PERIOD)});
+
+function draw(){
+  if(current){
+    {const sv=$("#svg");if(sv)sv.innerHTML=current.draw(current.p,clock,ui());}
+    const s2=$("#svg2");if(s2&&typeof dailyDraw=="function")s2.innerHTML=dailyDraw(clock);
+    if(current.cyc){const u=ui().pos,el=$("#pos");if(playing&&el)el.value=Math.round(u*1000)/10;}
+  } else document.querySelectorAll("[data-thumb]").forEach(el=>{const t=byId[el.dataset.thumb];el.innerHTML=t.draw(t.d,clock,{playing,pos:frac(clock/PERIOD)});});
+}
+function info(){
+  const t=current,c=CONTENT[t.id];
+  const el=$("#info");if(c.info){const [h,x]=c.info(t.p);el.innerHTML=`<div class="panel"><h2>${h}</h2><p>${x}</p></div>`;}
+  const tb=$("#table");if(c.table)tb.innerHTML=`<div class="panel">${c.table(t.p)}${c.tkeys?whereHTML(byKeys(c.tkeys)):""}</div>`;
+}
+function ctl(t,c){
+  if(c.scrub) return `<div class="ctl"><label for="pos">${c.label}</label><input type="range" id="pos" min="0" max="100" step="0.5" value="${ui().pos*100}"></div>`;
+  return `<div class="ctl"><span class="lb" id="${t.id}-${c.k}-lb">${c.label}</span><div class="seg" role="group" aria-labelledby="${t.id}-${c.k}-lb">${c.opts.map(([v,l])=>`<button type="button" data-k="${c.k}" data-v="${v}" aria-pressed="${t.p[c.k]===v}">${l}</button>`).join("")}</div></div>`;
+}
+function home(){
+  current=null;
+  $("#main").innerHTML=`<div class="hero"><div class="head"><h1>Air (gas) compressors</h1></div><p>A <b>compressor</b> is a machine used to increase the pressure of a gas by decreasing its volume. Pick a topic to see it move and study its principles, terms and formulas.</p></div>
+  <div class="cards">${TOPICS.map((t,i)=>`<a class="card" href="#${t.id}"><svg class="thumb" data-thumb="${t.id}" viewBox="0 0 ${t.vb[0]} ${t.vb[1]}" aria-hidden="true"></svg><div><h3>${i+1}. ${t.name}</h3><p>${t.short}</p></div></a>`).join("")}</div>`;
+}
+function selectPart(t,k,v){t.p[k]=v;document.querySelectorAll(`.seg button[data-k="${k}"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));info();draw();}
+function conceptHTML(t){
+  const c=CONTENT[t.id];
+  let h=c.points&&c.points.length?`<section class="panel" id="points"><h2>Key concepts</h2><ul class="uses">${c.points.map(x=>`<li>${x}</li>`).join("")}</ul></section>`:"";
+  if(c.formulas)h+=`<section class="fsec" id="formulas"><h2>Formulas</h2>${c.formulas.map(([g,list])=>`<h3>${g}</h3><div class="fgrid">${list.map(([n,f,note])=>`<article class="panel fcard"><h4>${n}</h4><div class="formula"><span>${f}</span></div>${note?`<p>${note}</p>`:""}${whereHTML(symsOf(f))}</article>`).join("")}</div>`).join("")}</section>`;
+  const TL=c.terms.filter(([a])=>!(c.formulas&&!/\s/.test(a.replace(/<[^>]+>/g,""))&&a.replace(/<[^>]+>/g,"").length<=5));
+  h+=TL.length?`<section class="panel" id="terms"><h2>Terms and symbols</h2><dl>${TL.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>`:"";
+  return h;
+}
+function topic(t){
+  current=t;clock=1.1;
+  const i=TOPICS.indexOf(t),prev=TOPICS[i-1],next=TOPICS[i+1],c=CONTENT[t.id];
+  const jumps=[c.points&&c.points.length&&["points","Key concepts"],c.formulas&&["formulas","Formulas"],["terms","Terms"],APPS.some(x=>x.id===t.id)&&["apps","Ratings, RPM and usage"]].filter(Boolean);
+  $("#main").innerHTML=`<div class="head"><h1>${i+1}. ${t.name}</h1><p>${t.intro}</p>${jumps.length>1?`<div class="jump"><span>Jump to:</span>${jumps.map(([a,b])=>`<button type="button" data-jump="${a}">${b}</button>`).join("")}</div>`:""}</div>
+  ${t.daily?dailyHTML():""}
+  ${t.custom?CONTENT[t.id].page():`<section class="lab" id="lab">
+    <div class="work${t.controls.length?"":" solo"}">
+      <div class="panel stage"><svg id="svg" viewBox="0 0 ${t.vb[0]} ${t.vb[1]}" role="img" aria-label="Animated diagram: ${t.name}"></svg>
+        <div class="stagebar"><span>Illustration, not to scale</span><div><button type="button" id="labfull">Full screen diagram</button></div></div></div>
+      ${t.controls.length?`<div class="panel controls"><h2>Explore</h2>${t.controls.map(x=>ctl(t,x)).join("")}</div>`:""}
+    </div>
+    <div id="info" aria-live="polite"></div>
+  </section>`}
+  <div id="table"></div>
+  ${conceptHTML(t)}
+  ${appsHTML(t)}
+  <div class="pager"><a href="#${prev?prev.id:"home"}">← ${prev?prev.name:"Overview"}</a><a href="#${next?next.id:"home"}">${next?next.name:"Overview"} →</a></div>`;
+  if($("#play2"))$("#play2").onclick=togglePlay;if($("#labfull"))$("#labfull").onclick=()=>toggleFull($("#lab"));
+  dailyBind();
+  document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>$("#"+b.dataset.jump).scrollIntoView({behavior:"smooth",block:"start"}));
+  const box=$("#lab .controls");
+  if(box){
+    box.addEventListener("input",e=>{if(e.target.id!=="pos")return;playing=false;clock=PERIOD*(+e.target.value/100);labels();draw();});
+    box.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)selectPart(t,b.dataset.k,b.dataset.v);});
+  }
+  if($("#svg"))$("#svg").addEventListener("pointerdown",e=>{const g=e.target.closest("[data-part]");if(!g)return;const k=g.dataset.part;selectPart(t,"part",k);});
+  labels();info();
+}
+/* ---------- play and full screen ---------- */
+function labels(){
+  $("#root").classList.toggle("paused",!playing);
+  const s=playing?"Pause animation":"Play animation";$("#play").textContent=s;const b=$("#play2");if(b)b.textContent=s;
+  const fs=document.fullscreenElement,root=$("#root"),lab=$("#lab");
+  $("#full").textContent=(fs===root||root.classList.contains("pseudo"))?"Exit full screen":"Full screen";
+  const dy=$("#daily");if(dy)$("#dfull").textContent=(fs===dy||dy.classList.contains("pseudo"))?"Exit full screen":"Full screen compressor";
+  const lb=$("#labfull");if(lb)lb.textContent=(lab&&(fs===lab||lab.classList.contains("pseudo")))?"Exit full screen":"Full screen diagram";
+}
+function togglePlay(){playing=!playing;labels();draw();}
+let toastTimer;
+function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
+function enlarge(el){el.classList.add("pseudo");(el.id==="lab"?el:$("#root")).appendChild($("#toast")),toast("Full screen is not available here, so the view was enlarged. Press Esc or the button to exit.");labels();}
+function toggleFull(el){
+  if(el.classList.contains("pseudo")){el.classList.remove("pseudo");$("#root").appendChild($("#toast"));labels();return;}
+  if(document.fullscreenElement===el){document.exitFullscreen();return;}
+  if(!el.requestFullscreen||!document.fullscreenEnabled){enlarge(el);return;}
+  el.requestFullscreen().catch(()=>enlarge(el));
+}
+document.addEventListener("fullscreenchange",labels);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".pseudo").forEach(x=>x.classList.remove("pseudo"));$("#root").appendChild($("#toast"));labels();}});
+$("#full").onclick=()=>toggleFull($("#root"));
+$("#play").onclick=togglePlay;
+$("#speed").oninput=e=>speed=+e.target.value;
+
+function route(){
+  const id=location.hash.slice(1),t=byId[id];
+  const lab=$("#lab");if(lab&&lab.classList.contains("pseudo"))$("#root").appendChild($("#toast"));
+  t?topic(t):home();
+  document.querySelectorAll("#nav a").forEach(a=>{const on=a.getAttribute("href")==="#"+(t?id:"home");on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+    if(on){const n=$("#nav");if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-40;}});
+  labels();draw();
+}
+let g="";
+$("#nav").innerHTML=`<a href="#home"><span class="n"></span>Overview</a>`+TOPICS.map((t,i)=>{const h=t.group!==g?`<div class="grp">${g=t.group}</div>`:"";return h+`<a href="#${t.id}"><span class="n">${i+1}</span>${t.name}</a>`;}).join("");
+addEventListener("hashchange",()=>{route();scrollTo(0,0);$("#root").scrollTop=0;});
+route();
+function loop(ts){
+  const dt=last===null?0:Math.min(.1,(ts-last)/1000);last=ts;
+  if(playing){clock+=dt*speed;dailyStep(dt*speed);
+    if(ts-lastDraw>(current?30:70)){draw();lastDraw=ts;}}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body></html>
